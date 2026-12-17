@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="8">
+<header class="ch-hero">
+  <span class="eyebrow">Part II · Distributed Data</span>
+  <div class="big">08</div>
+  <h1>Transactions</h1>
+  <p class="lede">Concurrency and crashes can leave data in states no single piece of code ever intended. A transaction lets an application pretend neither happens, at a price that depends on how strong the guarantee is.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="atomicity">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Atomicity: all or nothing</h2>
+          <p>Most useful changes are several writes that only make sense together. A transfer is a debit <em>and</em> a credit. If the system crashes between them, you want neither, not half.</p>
+          <p>A transaction groups the writes. The database records its intent in a <strong>write-ahead log</strong>, and on recovery it <strong>rolls back</strong> anything that never reached COMMIT.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Crash midway with no transaction and watch the total.</li><li>Switch to an atomic transaction and crash again.</li><li>Notice that the missing COMMIT is what triggers the rollback.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c8-atomic"><figcaption>The invariant is that <b>money is neither created nor destroyed</b>. Atomicity protects it from crashes; isolation (next) protects it from concurrency.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="anomalies">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Isolation levels and their anomalies</h2>
+          <p>When transactions run at the same time, their reads and writes interleave. Each <strong>isolation level</strong> is a promise about which interleavings you'll never observe. Weaker levels are faster, but they let specific <strong>anomalies</strong> through.</p>
+          <p>The levels form a ladder: read committed stops dirty reads, snapshot isolation also stops read skew and usually lost updates, and only serializable stops write skew.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Pick an anomaly, then press Play at read committed.</li><li>Climb the levels until a ✓ appears for it.</li><li>Write skew survives snapshot isolation. Why?</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c8-anomaly"><figcaption>Bars show <b style="color:var(--c1)">reads</b>, <b style="color:var(--c3)">writes</b>, <b style="color:var(--c6)">commits</b> and <b style="color:var(--c4)">aborts</b>. The bottom row shows which isolation levels prevent the selected anomaly.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="mvcc">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Snapshots with MVCC</h2>
+          <p>Snapshot isolation is usually built with <strong>multi-version concurrency control</strong>. An update never overwrites a row. It adds a new version tagged with the writing transaction's ID, and marks the old one as deleted by that ID.</p>
+          <p>A reader carries a <strong>snapshot</strong> and picks the version that was committed before it and not yet deleted. Versions nobody can see any more are cleaned up later.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Drag the snapshot and watch which version lights up.</li><li>Notice that aborted tx 6's write is never visible.</li><li>Move the snapshot right, then Vacuum.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c8-mvcc"><figcaption>A long-running reader with an <b>old snapshot</b> keeps old versions alive, which is one reason long transactions bloat a database.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="serializable">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Serializability: locks vs. optimism</h2>
+          <p><strong>Two-phase locking</strong> is pessimistic. A transaction holds locks on what it touches until it commits, and anyone who conflicts waits. <strong>Serializable snapshot isolation</strong> is optimistic. Everyone runs on a snapshot, and at commit the database aborts transactions whose reads were invalidated.</p>
+          <p>Both give serializable results. They differ in where the cost goes: waiting time or retried work.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Lower "rows in play" to create contention.</li><li>Compare finish time and blocked time across the two.</li><li>With many rows, conflicts are rare and both run freely.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c8-2plssi"><figcaption>Each transaction touches two rows (shown under its name). A simplified scheduler: real lock managers also detect <b>deadlocks</b>, and real SSI tracks reads at finer grain.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>ACID is four different promises</b>Atomicity (abort cleanly), consistency (your invariants), isolation (concurrency), durability (survive crashes).</div>
+        <div class="tk"><b>Know your default level</b>Many databases default to read committed or snapshot isolation, not serializable.</div>
+        <div class="tk"><b>Read–modify–write is a trap</b>Use atomic updates, explicit locks or a level that detects lost updates.</div>
+        <div class="tk"><b>Write skew hides in checks</b>"Check a condition, then write" across rows needs serializable isolation or a lock on what you checked.</div>
+        <div class="tk"><b>Retry aborted transactions</b>Optimistic schemes abort under contention. Make your transactions safe to retry.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th>Anomaly</th><th>Read committed</th><th>Snapshot isolation</th><th>Serializable</th></tr></thead>
+        <tbody>
+          <tr><td>Dirty read / write</td><td>Prevented</td><td>Prevented</td><td>Prevented</td></tr>
+          <tr><td>Read skew</td><td>Possible</td><td>Prevented</td><td>Prevented</td></tr>
+          <tr><td>Lost update</td><td>Possible</td><td>Often detected</td><td>Prevented</td></tr>
+          <tr><td>Write skew / phantoms</td><td>Possible</td><td>Possible</td><td>Prevented</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch08.js"></script>
+</body>
+</html>

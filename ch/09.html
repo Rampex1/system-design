@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Trouble with Distributed Systems: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="9">
+<header class="ch-hero">
+  <span class="eyebrow">Part II · Distributed Data</span>
+  <div class="big">09</div>
+  <h1>The Trouble with Distributed Systems</h1>
+  <p class="lede">On one computer, things either work or crash. Across many computers, they partly work: messages vanish, clocks disagree and processes freeze without knowing it. Building on top of that starts with expecting it.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="network">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>The network can't tell you why</h2>
+          <p>Nodes talk over an <strong>asynchronous network</strong>: packets can be lost, delayed, duplicated or reordered, and nothing tells the sender which happened. When a request goes unanswered, the client cannot distinguish a dead server from a slow one or from a lost reply.</p>
+          <p>The only tool it has is a <strong>timeout</strong>. And after a timeout, the operation may or may not have taken effect.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Send with each fault selected.</li><li>Compare "what the client sees" across them. It's identical.</li><li>With "Server slow", watch the late reply arrive.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c9-network"><figcaption>The bar under the client is its <b>timeout</b>. Four different failures produce the same symptom, which is why retries must be safe to repeat.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="timeouts">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Picking a timeout</h2>
+          <p>A short timeout notices crashes quickly but mistakes slow nodes for dead ones. Declaring a healthy node dead triggers failovers and retries, which add load to a system that may already be struggling.</p>
+          <p>A long timeout avoids false alarms, but users wait for a node that is gone. Because network delay has <strong>no upper bound</strong>, many systems measure response times and adjust the timeout as they go.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Drag the timeout into the tail and watch false alarms fall.</li><li>Switch to a congested network without moving it.</li><li>Look for a value that works for both.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c9-timeout"><figcaption>Every <b style="color:var(--c4)">red</b> bar is a healthy response that arrived after the timeout and would be treated as a failure. The long tail comes from GC pauses, retransmissions and queueing.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="clocks">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Clocks you can't trust</h2>
+          <p>Every machine has its own quartz clock. They drift, and NTP only corrects them roughly. Clocks can even jump backwards. So timestamps taken on different nodes cannot reliably order events that happen close together.</p>
+          <p><strong>Last-write-wins</strong> conflict resolution trusts those timestamps anyway. If clocks disagree by more than the gap between two writes, it keeps the wrong one <strong>without any error</strong>.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Slide node B's clock behind until the lines cross.</li><li>Find the exact skew where the outcome flips.</li><li>Now push B's clock ahead. Is that safe?</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c9-clocks"><figcaption>Top: when each write <b>really</b> happened. Bottom: the timestamp each node stamped on it. When the lines cross, the database sees the writes in the wrong order.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="fencing">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Paused processes and fencing tokens</h2>
+          <p>A process can be frozen at any moment by a GC pause, a VM migration or swapping, and it resumes with no idea that time passed. If it held a <strong>lease</strong> (say, "only I may write this file"), the lease may have expired and been handed to someone else meanwhile.</p>
+          <p>The fix is to make the resource check. Each lease comes with an increasing <strong>fencing token</strong>, and storage rejects any write with a token older than one it has already seen.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Play with fencing off and a long pause.</li><li>Turn fencing on and replay.</li><li>Shorten the pause below the lease length.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c9-fencing"><figcaption>The <b style="color:var(--c3)">amber</b> bar is client 1's pause and the dashed line is when its lease expires. The lock service did nothing wrong: the danger is in client 1's assumption.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Partial failure is the norm</b>Some parts of the system work while others don't, and you often can't tell which.</div>
+        <div class="tk"><b>Timeouts are guesses</b>A missing response says nothing certain about the remote node or whether the operation happened.</div>
+        <div class="tk"><b>Don't order events by wall clock</b>Use logical clocks or version numbers. If you must use time, account for the uncertainty.</div>
+        <div class="tk"><b>Any thread can pause</b>Code that checks something and then acts on it can be interrupted in between. Guard resources with fencing tokens.</div>
+        <div class="tk"><b>Truth is decided by a quorum</b>A node can't trust its own view of itself. The majority decides who is alive and who holds the lock.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch09.js"></script>
+</body>
+</html>

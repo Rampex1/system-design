@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Models and Query Languages: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="3">
+<header class="ch-hero">
+  <span class="eyebrow">Part I · Foundations</span>
+  <div class="big">03</div>
+  <h1>Data Models and Query Languages</h1>
+  <p class="lede">A data model is how you think about your problem, not just how you store it. Tables, documents and graphs each make some questions trivial and others awkward, so the shape of your relationships should drive the choice.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="shapes">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>One dataset, three shapes</h2>
+          <p><strong>Relational</strong> splits data into tables and connects them with foreign keys. <strong>Documents</strong> nest related data inside one self-contained record, which is great when you always load the whole thing. <strong>Graphs</strong> make relationships first-class, so following connections is the native operation.</p>
+          <p>Below, the same small book club (members, books, reviews) is shown in all three.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Flip between the three models.</li><li>Ask “who reviewed Dune?” in each and compare the work done.</li><li>Notice that the document model repeats book titles.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c3-shapes"><figcaption>The <b>amber</b> highlight marks what the query has to touch to answer.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="normalize">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Normalization vs. denormalization</h2>
+          <p>If a value like a team name is copied into every row that mentions it, reads are simple, but renaming the team means updating every copy, and a partial update leaves the copies disagreeing. <strong>Normalizing</strong> stores the name once and refers to it by ID, so writes touch one row at the cost of a <strong>join</strong> on every read.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Rename a team in the denormalized table.</li><li>Turn on “crash midway” and rename again.</li><li>Switch to normalized: one write, but every read joins.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c3-normalize"><figcaption><b>Rose</b> rows hold a value that contradicts another copy of the same fact.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="graph">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Graph traversal</h2>
+          <p>Some questions mean following an unknown number of hops, like "everyone who lives anywhere inside Europe" when places nest city → country → continent. In SQL that needs a recursive query. In a graph query language it is a pattern with a variable-length path, and the engine just walks edges.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Run the query for Europe and follow the traversal.</li><li>Switch to Asia: the query is the same, only the starting node changes.</li><li>Count the hops: the query never says how many.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c3-graph"><figcaption>Arrows point from a place to the place that contains it. The traversal walks them backwards, from the continent outward.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="declarative">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Declarative vs. imperative queries</h2>
+          <p>An imperative loop spells out <em>how</em> to find the data: in this order, one row at a time. A declarative query like SQL says only <em>what</em> you want. That leaves the database free to choose the plan: use an index, run in parallel, reorder joins. Your query gets faster without you changing it.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Run the imperative loop and count the rows it examines.</li><li>Run the SQL with no index, then add an index.</li><li>The SQL text never changes; only the plan does.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c3-declarative"><figcaption>Query: members who gave a book <b>4 or more stars</b>. <b>Teal</b> rows match, and every outlined row was examined.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Documents for trees</b>Self-contained records that load together get good locality and need no joins.</div>
+        <div class="tk"><b>Relational for many-to-many</b>Joins and foreign keys handle data that is referenced from many places.</div>
+        <div class="tk"><b>Graphs for connections</b>When the questions are about paths and neighbours, make edges first-class.</div>
+        <div class="tk"><b>Duplication is a trade</b>Denormalizing speeds up reads and costs you consistency on writes.</div>
+        <div class="tk"><b>Say what, not how</b>Declarative queries let the engine improve without your code changing.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th></th><th>Relational</th><th>Document</th><th>Graph</th></tr></thead>
+        <tbody>
+          <tr><td>Natural shape</td><td>Rows in tables</td><td>Nested trees</td><td>Vertices + edges</td></tr>
+          <tr><td>Relationships</td><td>Joins on keys</td><td>Nesting; weak for many-to-many</td><td>First-class, traversable</td></tr>
+          <tr><td>Schema</td><td>On write (enforced)</td><td>Usually on read (flexible)</td><td>Usually flexible</td></tr>
+          <tr><td>Sweet spot</td><td>Business records, ad-hoc analysis</td><td>Profiles, catalogs, content</td><td>Social, fraud, knowledge graphs</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch03.js"></script>
+</body>
+</html>

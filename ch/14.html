@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doing the Right Thing: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="14">
+<header class="ch-hero">
+  <span class="eyebrow">Part III · Derived Data</span>
+  <div class="big">14</div>
+  <h1>Doing the Right Thing</h1>
+  <p class="lede">Every dataset in this book is ultimately about people. The systems we build make decisions about them, store their history and can leak it. This chapter looks at the consequences that no benchmark measures.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="feedback">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Feedback loops</h2>
+          <p>A model trained on past outcomes also shapes the next round of data. If it sends more attention where it has recorded more problems, it will record still more there, simply because that is where it looked. The data then appears to <strong>confirm</strong> the bias.</p>
+          <p>Nothing in the code is malicious. The loop comes from <strong>where the data comes from</strong>, which is why you need to reason about the whole system, not just the model's accuracy.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Run ten years with the default settings.</li><li>Set "chase hot spots" to 1.0: the bias persists but stops growing.</li><li>Start with no bias at all: nothing happens, ever.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c14-feedback"><figcaption>Both neighbourhoods have the <b>same true rate</b> (rose outline = a real case). Inspections (filled) go where last year's <b>recorded</b> cases were.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="reidentify">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>"Anonymous" data isn't</h2>
+          <p>Removing names is not anonymisation. A few ordinary fields, like postcode, birth date and gender, are a fingerprint when combined. Anyone holding a second dataset that has names can <strong>join</strong> on those fields and put the names back.</p>
+          <p>Each extra column you keep looks harmless on its own. Together they make people unique.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Drop birth year: almost nobody is unique any more.</li><li>Add birth month and watch the rose spread.</li><li>Find the smallest set of fields that identifies most people.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c14-reid"><figcaption>600 synthetic people. <b>Rose</b> = the only person with that combination of values, so re-identifiable. <b>Amber</b> = shares it with 2–4 others.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="retention">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Data you don't keep can't leak</h2>
+          <p>Breaches are a question of when, not if. What a breach exposes depends on two choices made long before it: <strong>what you collect</strong> and <strong>how long you keep it</strong>.</p>
+          <p>Data minimisation and retention limits are unglamorous, but they cap the damage of every future incident, including ones caused by bugs you haven't written yet.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Play the year and trigger a breach.</li><li>Shorten retention and breach again.</li><li>Collect only the fields you need.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c14-retention"><figcaption>Records held over a year with <b>30 new records a day</b>. The dashed line is "keep everything forever".</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Data is about people</b>Treat records as people's lives, not as exhaust from your application.</div>
+        <div class="tk"><b>Watch the loop</b>When decisions shape future training data, accuracy metrics can hide growing bias.</div>
+        <div class="tk"><b>Quasi-identifiers add up</b>Harmless-looking fields combine into a fingerprint. Joins re-identify.</div>
+        <div class="tk"><b>Minimise and expire</b>Collect less, keep it for less time, and every future breach shrinks.</div>
+        <div class="tk"><b>Engineers have a say</b>Schemas, retention policies and defaults are ethical decisions too.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch14.js"></script>
+</body>
+</html>

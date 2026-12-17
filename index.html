@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Systems Atlas: data-intensive system design, visualized</title>
+<meta name="description" content="Interactive visual companion to Designing Data-Intensive Applications (2nd ed.): storage engines, replication, sharding, transactions, consensus and streams, drawn and animated.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <svg class="hero-bg" id="net" aria-hidden="true"></svg>
+    <div class="hero-inner">
+      <h1>Data systems,<br><i>drawn.</i></h1>
+      <p class="lede">A visual companion to <i>Designing Data-Intensive Applications</i>, 2nd edition. Logs, B-trees, quorums, consensus and streams, as figures you can poke at. Keep this open next to the book while you read.</p>
+      <a class="cta" href="#chapters">Browse the 14 chapters <span aria-hidden="true">→</span></a>
+      <div class="hero-stats"><div><b>14</b>chapters</div><div><b id="vizCount">50+</b>interactive figures</div><div><b>0</b>prerequisites</div></div>
+    </div>
+  </section>
+
+  <section class="parts" id="chapters"></section>
+
+  <section class="parts" id="about" style="padding-top:0">
+    <div class="part-head">
+      <span class="eyebrow">How to use it</span>
+      <div>
+        <p><strong>This is not a replacement for the book.</strong> Each chapter page gives you the core ideas in a few sentences and spends the rest of its space on figures: you write keys into a storage engine, partition the network, race two transactions or rebalance a cluster, and watch what happens.</p>
+        <p>Read a section of the book, then open the matching chapter here and play with it until the picture sticks.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/site.js"></script>
+<script>
+  // Chapter grid
+  const host = document.getElementById('chapters');
+  for (const p of Atlas.PARTS) {
+    const part = Atlas.h('div', { class: 'part' }, host);
+    const head = Atlas.h('div', { class: 'part-head' }, part);
+    Atlas.h('span', { class: 'eyebrow', text: `Part ${['I', 'II', 'III'][p.n - 1]}` }, head);
+    const d = Atlas.h('div', {}, head);
+    Atlas.h('h2', { text: p.title }, d);
+    Atlas.h('p', { text: p.blurb, style: { marginTop: '10px' } }, d);
+    const cards = Atlas.h('div', { class: 'cards' }, part);
+    for (const c of Atlas.CHAPTERS.filter((c) => c.part === p.n)) {
+      const a = Atlas.h('a', { class: 'card', href: Atlas.href(c.n), style: { '--accent': `var(--${c.accent})` } }, cards);
+      a.style.setProperty('--accent', `var(--${c.accent})`);
+      Atlas.h('span', { class: 'num', text: Atlas.pad(c.n) }, a);
+      Atlas.h('h3', { text: c.title }, a);
+      Atlas.h('p', { text: c.blurb }, a);
+      const tags = Atlas.h('div', { class: 'tags' }, a);
+      c.tags.forEach((t) => Atlas.h('span', { class: 'tag', text: t }, tags));
+    }
+  }
+
+  // Hero: a small cluster gossiping packets
+  (() => {
+    const svg = document.getElementById('net');
+    const W = 1400, H = 640;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('preserveAspectRatio', 'xMaxYMid slice');
+    const nodes = [[820, 150], [1010, 90], [1190, 170], [930, 300], [1120, 330], [1300, 290], [760, 430], [990, 480], [1210, 470], [1340, 560], [880, 590], [1080, 600]]
+      .map(([x, y], i) => ({ x, y, c: Atlas.color([0, 1, 4, 0, 2, 1, 4, 0, 1, 2, 4, 0][i]) }));
+    const edges = [];
+    nodes.forEach((a, i) => nodes.forEach((b, j) => { if (j > i && Math.hypot(a.x - b.x, a.y - b.y) < 250) edges.push([a, b]); }));
+    const g = Atlas.el('g', { opacity: '.8' }, svg);
+    edges.forEach(([a, b]) => Atlas.el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'wire', 'stroke-opacity': '.6' }, g));
+    nodes.forEach((n) => {
+      Atlas.el('circle', { cx: n.x, cy: n.y, r: 22, fill: n.c, 'fill-opacity': '.08' }, g);
+      Atlas.el('circle', { cx: n.x, cy: n.y, r: 6, fill: n.c }, g);
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const packets = [];
+    const spawn = () => {
+      const [a, b] = Atlas.pick(edges), fwd = Math.random() < 0.5;
+      packets.push({ from: fwd ? a : b, to: fwd ? b : a, t: 0, el: Atlas.el('circle', { r: 3, fill: (fwd ? a : b).c }, g) });
+    };
+    let last = 0;
+    const tick = (now) => {
+      if (now - last > 160) { spawn(); last = now; }
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const p = packets[i];
+        p.t += 0.012;
+        if (p.t >= 1) { p.el.remove(); packets.splice(i, 1); continue; }
+        p.el.setAttribute('cx', p.from.x + (p.to.x - p.from.x) * p.t);
+        p.el.setAttribute('cy', p.from.y + (p.to.y - p.from.y) * p.t);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+</script>
+</body>
+</html>

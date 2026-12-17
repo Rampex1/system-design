@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade-offs in Data Systems Architecture: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="1">
+<header class="ch-hero">
+  <span class="eyebrow">Part I · Foundations</span>
+  <div class="big">01</div>
+  <h1>Trade-offs in Data Systems Architecture</h1>
+  <p class="lede">There is no best database, only one that fits the workload. Before choosing tools, work out who reads the data, who writes it, how fresh it has to be, and which copy is the real one.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="access">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Operational vs. analytical</h2>
+          <p><strong>Operational</strong> (OLTP) systems serve the app: lots of small reads and writes, each finding a few rows by key, with someone waiting on the answer. <strong>Analytical</strong> (OLAP) systems serve people asking questions: a few huge read-only queries that scan millions of rows but only a handful of columns.</p>
+          <p>The two access patterns are so different that they usually run on separate systems.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Watch the operational workload hop from row to row.</li><li>Switch to analytical and watch whole columns get swept.</li><li>Compare rows and columns per query in the readout.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c1-access"><figcaption>One <b>orders</b> table under two workloads. <b>Teal</b> cells are being read, <b>amber</b> cells are being written.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="etl">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Getting data into the warehouse</h2>
+          <p>Analysts shouldn't run heavy scans against the production database. Instead, a pipeline copies data out of each operational system into a <strong>data warehouse</strong>, or a <strong>data lake</strong> of raw files. With <strong>ETL</strong> the data is cleaned on the way in. With <strong>ELT</strong> it is loaded raw and reshaped later inside the warehouse.</p>
+          <p>Either way, the warehouse is a copy, and it is only as fresh as its last load.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Run the load and follow records from three sources.</li><li>Advance the clock and watch freshness decay.</li><li>Flip to ELT: the transform step moves after the load.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c1-etl"><figcaption>Sources have different shapes (colours). The <b>transform</b> step reconciles them into one consistent schema (violet).</figcaption></figure>
+    </section>
+
+    <section class="concept" id="derived">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Systems of record vs. derived data</h2>
+          <p>A <strong>system of record</strong> holds the authoritative version of each fact, written once. Caches, search indexes, materialized views and analytics tables are <strong>derived data</strong>: computed from the source, redundant, and safe to throw away because they can always be rebuilt.</p>
+          <p>Knowing which copy is the source tells you what to trust when copies disagree.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Update a price and watch the change ripple out.</li><li>Corrupt the cache: it now disagrees with the source.</li><li>Rebuild everything from the system of record.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c1-derived"><figcaption>Arrows show data flow. Derived views can lag behind the source or drift from it; <b>rose</b> marks a view that no longer matches.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="scale">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>One big machine or many small ones?</h2>
+          <p>A single node is simple: no network partitions and no distributed transactions. Distributing buys capacity beyond the biggest machine you can rent, plus fault tolerance, but it adds coordination overhead and operational complexity.</p>
+          <p>Bigger machines also get disproportionately expensive. Somewhere there is a crossover, and you should know roughly where it is before you pay the complexity cost.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Drag the workload and find the crossover point.</li><li>Push past the biggest machine available.</li><li>Add operational overhead and see the crossover move right.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c1-scale"><figcaption>Illustrative cost curves, not real prices. Vertical scaling (<b>blue</b>) gets steeper; horizontal scaling (<b>teal</b>) grows in node-sized steps on top of a fixed overhead.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Workload first</b>Point lookups and big scans need different storage layouts, indexes and hardware.</div>
+        <div class="tk"><b>Separate analytics</b>Copy operational data into a warehouse or lake so heavy queries can't hurt users.</div>
+        <div class="tk"><b>Know your source of truth</b>Every other copy is derived. It can be rebuilt, and it can be stale.</div>
+        <div class="tk"><b>Distribution has a price</b>Go distributed for a reason (scale, fault tolerance, latency), not by default.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th></th><th>Operational (OLTP)</th><th>Analytical (OLAP)</th></tr></thead>
+        <tbody>
+          <tr><td>Typical query</td><td>Fetch or update a few rows by key</td><td>Aggregate over millions of rows</td></tr>
+          <tr><td>Who's asking</td><td>End users, via the app</td><td>Analysts, dashboards, ML pipelines</td></tr>
+          <tr><td>Data freshness</td><td>Latest state, right now</td><td>History, often minutes to hours behind</td></tr>
+          <tr><td>Bottleneck</td><td>Latency, disk seeks</td><td>Scan bandwidth</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch01.js"></script>
+</body>
+</html>

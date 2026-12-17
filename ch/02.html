@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defining Nonfunctional Requirements: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="2">
+<header class="ch-hero">
+  <span class="eyebrow">Part I · Foundations</span>
+  <div class="big">02</div>
+  <h1>Defining Nonfunctional Requirements</h1>
+  <p class="lede">"Fast", "reliable" and "scalable" mean nothing until you can measure them. This chapter turns them into numbers: response-time percentiles, load parameters, and how a system degrades as it gets busier.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="percentiles">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Response time is a distribution</h2>
+          <p>The same request takes a different amount of time on every run because of queueing, cache misses, garbage collection and network blips. So describe response time with <strong>percentiles</strong>, not an average. The p50 (median) is the typical user; the p99 is the unlucky 1 in 100.</p>
+          <p>The mean is pulled around by outliers and describes no real user's experience.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Fatten the tail: p99 moves far more than p50.</li><li>Inject GC pauses: the median barely notices.</li><li>Watch the mean drift away from the median.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c2-percentiles"><figcaption>2,000 simulated requests. Bars are counts per 12.5 ms bucket, and the last bar (rose) collects everything slower than 500 ms.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="amplification">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Tail-latency amplification</h2>
+          <p>When one user request fans out to many backend calls in parallel, it is only as fast as the <strong>slowest</strong> of them. If each backend is slow just 1% of the time, a request that touches 100 of them is slow most of the time.</p>
+          <p>That's why large services obsess over p99 and p999: at high fan-out, the tail becomes the typical case.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Send a request at fan-out 1, then at 100.</li><li>Drag fan-out and follow the dot along the curve.</li><li>Halve the per-call slow rate and see how much it buys.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c2-amplify"><figcaption>P(request is slow) = 1 − (1 − p)<sup>N</sup>. <b>Rose</b> backends were slow on this attempt.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="fanout">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Load parameters: fan-out on write vs. read</h2>
+          <p>Picture a photo-sharing app where each user sees a feed of posts from everyone they follow. You can do the work when a post is <strong>written</strong>, pushing it into every follower's precomputed feed, or when a feed is <strong>read</strong>, pulling and merging recent posts from every followed account.</p>
+          <p>Which is cheaper depends on the load parameters: posts per second, feed reads per second, and how followers are distributed. Accounts with huge followings break the push approach.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Post as a regular user with fan-out on write.</li><li>Switch to a celebrity account and post again.</li><li>Try the hybrid: push for most accounts, pull for celebrities.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c2-fanout"><figcaption>Eight follower feeds are drawn; the counters include all followers. Writes are cheap individually but add up at millions per post.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="queueing">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Utilization and queueing</h2>
+          <p>A server that is busy 50% of the time rarely makes anyone wait. At 90% a queue keeps forming, and near 100% response time shoots up. That is because waiting time grows like <strong>1 / (1 − utilization)</strong>, not linearly.</p>
+          <p>Capacity planning keeps systems well below saturation, because the last 10% of utilization costs the most latency.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Start at 50% and watch the queue stay short.</li><li>Push past 90% and watch requests pile up.</li><li>Compare the curve between 60→70% and 90→95%.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c2-queue"><figcaption>A single server with random arrivals and random service times. The curve is the textbook M/M/1 estimate; the queue on the left is a live simulation.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Use percentiles</b>Report p50 and p95/p99/p999 rather than averages, and set SLOs on them.</div>
+        <div class="tk"><b>Tails compound</b>Fan-out turns rare slow calls into common slow requests.</div>
+        <div class="tk"><b>Name your load parameters</b>Requests/sec, read/write ratio, fan-out, hot keys. Scalability is always relative to one of them.</div>
+        <div class="tk"><b>Leave headroom</b>Latency rises sharply as utilization approaches 100%.</div>
+        <div class="tk"><b>Faults ≠ failures</b>A reliable system tolerates faults in its parts without the whole service failing.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch02.js"></script>
+</body>
+</html>

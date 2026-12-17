@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharding: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="7">
+<header class="ch-hero">
+  <span class="eyebrow">Part II · Distributed Data</span>
+  <div class="big">07</div>
+  <h1>Sharding</h1>
+  <p class="lede">When data or write traffic outgrows one machine, you split it: each record belongs to exactly one shard, and each node holds some shards. The goal is an even spread. The risk is that the spread isn't even, and that moving data around later is expensive.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="skew">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Key range vs. hash sharding</h2>
+          <p><strong>Key-range sharding</strong> gives each shard a contiguous slice of sorted keys, which makes range scans cheap. But if keys arrive in order, like timestamps, every new write lands in the last range. <strong>Hash sharding</strong> scatters keys evenly, but gives up efficient range queries.</p>
+          <p>Neither helps with a single very popular key. Every request for it still goes to one shard, a <strong>hot spot</strong>.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Timestamps with key ranges: find the hot shard.</li><li>Switch to hashing and replay.</li><li>Pick the celebrity key: does hashing save you?</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c7-skew"><figcaption>200 writes. <b>Dots</b> show where recent keys land; the dashed line marks a perfectly even share.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="rebalance">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Rebalancing</h2>
+          <p>Nodes get added and removed, so data has to move. The naive rule, <code>hash mod N</code>, reshuffles almost every key whenever N changes.</p>
+          <p>Better schemes move only what they must. Create <strong>many more shards than nodes</strong> up front and move whole shards, or use <strong>consistent hashing</strong>, where a new node takes over only the keys next to its positions on a ring.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Add a node with hash mod N and read the moved count.</li><li>Do the same with fixed shards and consistent hashing.</li><li>Check how even the per-node spread stays.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c7-rebalance"><figcaption>36 keys on 4 nodes. <b>Amber</b> keys moved during the last change. Ideally only about 1/(N+1) of keys move when a node joins.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="indexes">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Secondary indexes</h2>
+          <p>Sharding by primary key makes lookups by id easy. To search by another field, you need a secondary index, and you have to shard that too. A <strong>local index</strong> lives beside the documents on each shard: writes are cheap, but a query must ask every shard. A <strong>global index</strong> is sharded by the indexed value: a query reads one place, but a write may have to touch two shards.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Query red products in both modes and count the shards contacted.</li><li>Write new products under the global index until one needs a second shard.</li><li>Notice which design makes reads cheap and which makes writes cheap.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c7-index"><figcaption>A small product catalogue sharded by <b>id mod 4</b>, with a secondary index on colour.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Choose the key for the workload</b>Range keys favour scans; hashed keys favour an even spread. Sequential keys turn ranges into hot spots.</div>
+        <div class="tk"><b>Skew beats hashing</b>One very popular key still lands on one shard. Splitting it, for example with a random suffix, is up to the application.</div>
+        <div class="tk"><b>Never mod N</b>Rebalancing should move about 1/N of the data, not nearly all of it.</div>
+        <div class="tk"><b>Indexes pick a side</b>Local: cheap writes, scatter/gather reads. Global: targeted reads, multi-shard (often async) writes.</div>
+        <div class="tk"><b>Someone must route</b>A client, a routing tier or any node has to know which shard lives where, often tracked by a coordination service.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th></th><th>Key range</th><th>Hash</th></tr></thead>
+        <tbody>
+          <tr><td>Range queries</td><td>Efficient, stay on few shards</td><td>Scatter to every shard</td></tr>
+          <tr><td>Even load</td><td>Depends on key distribution</td><td>Good, except single hot keys</td></tr>
+          <tr><td>Rebalancing</td><td>Split / merge ranges as they grow</td><td>Fixed shards or consistent hashing</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch07.js"></script>
+</body>
+</html>

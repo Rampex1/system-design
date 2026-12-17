@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistency and Consensus: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="10">
+<header class="ch-hero">
+  <span class="eyebrow">Part II · Distributed Data</span>
+  <div class="big">10</div>
+  <h1>Consistency and Consensus</h1>
+  <p class="lede">Since networks and nodes fail, distributed systems are built on a few strong abstractions: making many replicas look like one, ordering events without trusting clocks, and getting a group of machines to agree.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="linearizability">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Linearizability</h2>
+          <p>A linearizable system behaves as if there were <strong>a single copy of the data</strong> and every operation took effect at one instant somewhere between its start and its end. Once any reader has seen the new value, no later reader may see the old one.</p>
+          <p>It's the guarantee you need for locks, leader election and uniqueness checks, and it costs coordination on every operation.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Drag the moment the write takes effect.</li><li>Click reader C to make it return 0.</li><li>Is there any moment that still works?</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c10-linear"><figcaption>Bars are operations from <b>invocation to response</b>, and they overlap in time. Click a read to flip the value it returned. A dot marks where that read could have happened.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="ordering">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Ordering with logical clocks</h2>
+          <p>Many problems need only <strong>causal order</strong>, not real time: if one event could have influenced another, everyone should agree which came first. <strong>Lamport timestamps</strong> achieve this with a counter per process. Increment it on each event, attach it to each message, and on receipt jump to max(mine, theirs) + 1.</p>
+          <p>Breaking ties by process ID gives a <strong>total order</strong> that every node computes identically, without any synchronized clocks.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Send a few messages and watch receivers jump ahead.</li><li>Find two events with the same number.</li><li>Check that every arrow points to a bigger number.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c10-lamport"><figcaption><b style="color:var(--c5)">Local</b>, <b style="color:var(--c1)">send</b> and <b style="color:var(--c2)">receive</b> events. Lamport order respects causality, but you can't look at two numbers and tell whether the events were concurrent.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="consensus">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Consensus</h2>
+          <p>Consensus gets several nodes to <strong>agree on a value</strong> (or a sequence of values, a log) even if some of them crash. Algorithms like Raft elect a leader for a numbered <strong>term</strong>. The leader replicates log entries, and an entry is <strong>committed</strong> once a majority stores it.</p>
+          <p>Any two majorities overlap, so a new leader always includes at least one server that has every committed entry. The price is that with no majority alive, the system stops.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Write a few entries, then kill the leader.</li><li>Click servers to crash two followers and write again.</li><li>Crash a third. Can it still elect a leader?</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c10-raft"><figcaption>Five servers tolerate <b>two</b> failures. Colours mark the term each entry was written in. This is simplified: real Raft also has randomized timeouts, heartbeats and log repair.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="cap">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Partitions force a choice</h2>
+          <p>When a network partition splits replicas, a system that keeps its replicas consistent must stop serving on the side that can't reach a majority. A system that keeps serving everywhere must accept that the sides <strong>diverge</strong>.</p>
+          <p>That's the useful core of the CAP theorem. The trade-off only matters during a partition, and you are choosing between consistency and availability.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Read from East while partitioned, in both modes.</li><li>In availability mode, write on both sides.</li><li>Heal the network and see what needs merging.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c10-cap"><figcaption>West holds the majority (2 of 3 replicas). <b>East</b> is cut off with one replica: what it does next is the CP or AP decision.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Linearizable = one copy, one instant</b>Strong and intuitive, but every operation pays for coordination and network delay.</div>
+        <div class="tk"><b>Causality is often enough</b>Logical clocks order cause before effect without synchronized time.</div>
+        <div class="tk"><b>Majorities make it safe</b>Leaders, commits and votes all rely on any two majorities overlapping.</div>
+        <div class="tk"><b>Many problems are consensus</b>Leader election, locks, uniqueness and atomic commit all reduce to agreeing on one value.</div>
+        <div class="tk"><b>Use a proven service</b>Don't write your own consensus: use etcd, ZooKeeper or a database's built-in Raft or Paxos.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th>Guarantee</th><th>What it promises</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Linearizable</td><td>Acts like a single up-to-date copy</td><td>Coordination on every operation; unavailable in a minority partition</td></tr>
+          <tr><td>Causal</td><td>Cause is always seen before effect</td><td>Tracks dependencies; stays available under partitions</td></tr>
+          <tr><td>Eventual</td><td>Replicas converge once writes stop</td><td>Cheapest; readers may see stale or out-of-order data</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch10.js"></script>
+</body>
+</html>

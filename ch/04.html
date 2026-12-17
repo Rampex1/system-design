@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage and Retrieval: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="4">
+<header class="ch-hero">
+  <span class="eyebrow">Part I · Foundations</span>
+  <div class="big">04</div>
+  <h1>Storage and Retrieval</h1>
+  <p class="lede">A database does two things: it stores what you give it, and it hands it back when you ask. Different storage engines arrange bytes on disk in different ways to make one of those cheap, and each arrangement has a cost somewhere else.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="log">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Append-only log + hash index</h2>
+          <p>The simplest durable store is a file you only ever append to. Writes are fast because they're sequential. To avoid scanning the whole file on every read, keep an <strong>in-memory hash map</strong> from each key to the byte offset of its latest value.</p>
+          <p>Old values pile up, so the log is split into <strong>segments</strong>. A background <strong>compaction</strong> rewrites them, keeping only the newest value for each key.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Write until a key appears several times.</li><li>Click a key in the index to read it.</li><li>Compact, and watch the dead records disappear.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="logHash"><figcaption><b>Faded records</b> are stale values that no index entry points to any more. They waste disk until compaction removes them.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="lsm">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>LSM-tree</h2>
+          <p>A log-structured merge-tree buffers writes in a sorted in-memory <strong>memtable</strong>. When it fills up, it is written to disk in one pass as an immutable, sorted <strong>SSTable</strong>. Reads check the newest data first: the memtable, then SSTables from newest to oldest.</p>
+          <p>Because SSTables are sorted, merging them (<strong>compaction</strong>) is a cheap merge-sort. It also discards overwritten values and deletion markers (<em>tombstones</em>).</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Write until the memtable flushes on its own.</li><li>Read a key and watch how many tables the lookup visits.</li><li>Compact, then read again: the lookup is shorter, but more was written.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="lsm"><figcaption><b>Write amplification</b> = bytes written to disk ÷ bytes the user wrote. Compaction trades extra writes for faster reads and reclaimed space.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="btree">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>B-tree</h2>
+          <p>A B-tree breaks the database into fixed-size <strong>pages</strong> and updates them in place. Each page holds sorted keys plus pointers to child pages, so a lookup walks from the root down to a leaf.</p>
+          <p>When a page overflows it <strong>splits</strong> in two and pushes its middle key up to the parent. The tree grows upwards, stays balanced, and keeps its depth at about log(n), so even billions of keys need only a few page reads.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Insert keys one at a time and catch a split.</li><li>Keep going until the root splits and the tree gets a level taller.</li><li>Compare random and sequential inserts.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="btree"><figcaption>Each node is a page that holds at most <b>3 keys</b>. Highlighted pages were written by the last insert. A split writes several pages, which is why B-trees use a write-ahead log to survive crashes.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="columns">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Row vs. column storage</h2>
+          <p>Transactional workloads read and write <strong>whole rows</strong>, so storing each row's values together is ideal. Analytic queries scan <strong>millions of rows but only a few columns</strong>. If you store each column contiguously, a query reads only the columns it needs.</p>
+          <p>A column holds many similar values, so it also <strong>compresses</strong> very well, for example with run-length encoding once the data is sorted.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Run the aggregate in both layouts and count the pages read.</li><li>Run the point lookup in both layouts: now row storage wins.</li><li>Turn on compression for the sorted column.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="columns"><figcaption>The disk is read in <b>pages of 8 values</b>, and reading any value means reading its whole page. Colours match the table columns.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Sequential beats random</b>Appending to a log is the fastest way to write, and LSM-trees are built around that fact.</div>
+        <div class="tk"><b>Indexes speed reads, slow writes</b>Every index is another structure that each write has to update.</div>
+        <div class="tk"><b>LSM: write-optimized</b>High write throughput and good compression, but reads may check several tables and compaction competes for I/O.</div>
+        <div class="tk"><b>B-tree: read-predictable</b>Each key lives in exactly one place. Lookups take a predictable time, and in-place updates need a WAL to be crash-safe.</div>
+        <div class="tk"><b>Columns for analytics</b>Read only the columns a query touches and compress them heavily. That is why data warehouses store data by column.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th></th><th>LSM-tree</th><th>B-tree</th></tr></thead>
+        <tbody>
+          <tr><td>Writes</td><td>Sequential, batched, very fast</td><td>In-place page updates + WAL</td></tr>
+          <tr><td>Reads</td><td>May check memtable + several SSTables (Bloom filters help)</td><td>One root-to-leaf path</td></tr>
+          <tr><td>Space</td><td>Compacts well; temporarily holds stale data</td><td>Some fragmentation inside pages</td></tr>
+          <tr><td>Background work</td><td>Compaction can cause latency spikes</td><td>Little, but splits touch several pages</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch04.js"></script>
+</body>
+</html>

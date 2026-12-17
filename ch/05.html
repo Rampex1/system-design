@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encoding and Evolution: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="5">
+<header class="ch-hero">
+  <span class="eyebrow">Part I · Foundations</span>
+  <div class="big">05</div>
+  <h1>Encoding and Evolution</h1>
+  <p class="lede">In memory, data is objects and pointers. On disk or on the network, it has to be a flat sequence of bytes. How you encode it decides how big it is, how fast it is to parse, and whether next year's code can still read this year's bytes.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="formats">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Text vs. binary encodings</h2>
+          <p>JSON is readable and needs no setup, but every record carries its own field names and spells numbers out as text. <strong>Binary JSON</strong> variants trim the punctuation but keep the names.</p>
+          <p>Schema-based formats go further. <strong>Protocol Buffers</strong> swaps each name for a small tag number. <strong>Avro</strong> drops tags as well and writes bare values in schema order, so the reader must know exactly which schema the writer used.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Step through the four formats and watch the red name bytes vanish.</li><li>Find the single byte that encodes 21 in Protobuf and Avro.</li><li>Compare the size bars: what does Avro still keep?</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c5-bytes"><figcaption>One sensor reading, encoded four ways. <b>Every cell is one byte.</b> Hex cells are binary type, tag or length markers.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="compat">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Schema evolution</h2>
+          <p>Schemas change, and old and new code end up reading each other's data. <strong>Backward compatibility</strong>: new code can read data written by old code. <strong>Forward compatibility</strong>: old code can read data written by new code, usually by skipping what it doesn't recognise.</p>
+          <p>With tag-based formats the rules are mechanical: new fields must be optional or have a default, and a tag number is never reused.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Add a required field and see which direction breaks.</li><li>Rename a field: why does nothing break?</li><li>Widen int32 to int64 and look for the quiet failure.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c5-compat"><figcaption>A Protobuf-style schema with numbered fields. <b>Highlighted rows</b> show what changed between v1 and v2.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="upgrade">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Rolling upgrades: data outlives code</h2>
+          <p>Services are upgraded a few instances at a time, so for a while old and new code run side by side and share the same database. Data written today may be read by code from last month or from next year.</p>
+          <p>One subtle trap: old code reads a record that has a new field, changes something and writes it back. If it <strong>drops the field it didn't understand</strong>, the new data is gone.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Update a record that has a phone using old code.</li><li>Switch on "preserves them" and try again.</li><li>Finish the rollout and notice the v1 records are still there.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c5-upgrade"><figcaption>The stripe on each record shows which code version <b>last wrote</b> it: blue for v1, teal for v2.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Names cost bytes</b>Self-describing formats repeat field names in every record. Schemas let you send them once, or never.</div>
+        <div class="tk"><b>Two directions</b>Backward: new code reads old data. Forward: old code reads new data. Rolling upgrades need both.</div>
+        <div class="tk"><b>Optional or default</b>Only add fields that old data can live without, and never reuse a removed tag.</div>
+        <div class="tk"><b>Keep what you don't understand</b>Code that rewrites records should round-trip unknown fields, or it will delete data it never knew existed.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th>Dataflow</th><th>Who reads it</th><th>Compatibility pressure</th></tr></thead>
+        <tbody>
+          <tr><td>Database</td><td>Future versions of the same app, possibly years later</td><td>Backward, for as long as old rows exist</td></tr>
+          <tr><td>Service calls</td><td>Another team's service, upgraded on its own schedule</td><td>Both directions across the API boundary</td></tr>
+          <tr><td>Messages / workflows</td><td>Consumers you may not know about, replaying old events</td><td>Both, plus events kept for a long time</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch05.js"></script>
+</body>
+</html>

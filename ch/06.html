@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replication: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="6">
+<header class="ch-hero">
+  <span class="eyebrow">Part II · Distributed Data</span>
+  <div class="big">06</div>
+  <h1>Replication</h1>
+  <p class="lede">Keeping a copy of the same data on several machines lets you survive failures, serve users from nearby and spread out read load. Copying is easy. The hard part is that the copies are never quite in sync.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="leader">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Leaders, followers and failover</h2>
+          <p>With a single leader, every write goes to one node, which streams its changes to the followers. In <strong>synchronous</strong> mode the leader waits for followers before acknowledging, which is safe but only as fast as the slowest follower. In <strong>asynchronous</strong> mode it acknowledges immediately, which is fast but leaves a window where only the leader has the write.</p>
+          <p>If the leader crashes during that window, the newly promoted follower never saw those writes, even though the client was told they were saved.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>In Async, click Write three times quickly, then crash the leader.</li><li>Repeat in Semi-sync: what survives?</li><li>Raise follower 2's delay and watch its lag grow.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c6-leader"><figcaption><b>Red</b> entries were acknowledged to the client but do not exist on the new leader. Async replication plus failover can lose committed writes.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="lag">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Replication-lag anomalies</h2>
+          <p>Reading from followers spreads the load, but followers can be seconds behind. That's fine for a stranger's view of a page and confusing for the person who just edited it.</p>
+          <p>Two guarantees cover the most common surprises. <strong>Read-your-writes</strong>: you always see your own changes. <strong>Monotonic reads</strong>: once you've seen something, a later read won't show an older state.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Watch each broken scenario, then its fix.</li><li>Note that the fixes don't make replication faster. They only change where reads go.</li><li>Use Step to go one message at a time.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c6-lag"><figcaption>A sequence diagram: time runs left to right and each arrow is a message. <b>Dashed</b> arrows are replication traffic.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="multi">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Multi-leader conflicts</h2>
+          <p>Running a leader in each region keeps writes local and fast, and the same applies to offline-capable apps where every device acts as a leader. But two leaders can accept conflicting writes to the same record at the same moment, and neither knows until replication brings them together.</p>
+          <p>Conflicts must then be resolved, and the choice of strategy decides whether data quietly disappears.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Step through the conflict.</li><li>Switch between strategies on the final step.</li><li>Which strategy needs no clock at all?</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c6-conflict"><figcaption>Two people edit the same shared shopping list on different continents. <b>Last write wins</b> is simple and common, and it loses data.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="quorum">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Leaderless quorums</h2>
+          <p>Without a leader, the client sends each write to all <strong>n</strong> replicas and waits for <strong>w</strong> acknowledgements, and reads from <strong>r</strong> replicas, keeping the newest version it sees. If <strong>w + r &gt; n</strong>, every read set overlaps every write set, so at least one replica in any read has the latest write.</p>
+          <p>Stale replicas catch up through <strong>read repair</strong> (fixing replicas during reads) and background anti-entropy.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Set w = 2, r = 2 with n = 5 and read from the unluckiest replicas.</li><li>Raise r until stale reads become impossible.</li><li>Click replicas to take them offline: when do writes fail?</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c6-quorum"><figcaption><b>Teal</b> replicas hold the newest version; <b>red</b> ones are behind. The readout shows how many failed replicas each operation can tolerate.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Async is a bet</b>Fast acknowledgements mean some acknowledged writes exist on only one machine for a while.</div>
+        <div class="tk"><b>Lag is normal</b>Followers are usually milliseconds behind, but under load or failure it can be minutes. Design for it.</div>
+        <div class="tk"><b>Route reads deliberately</b>Read-your-writes and monotonic reads come from choosing where reads go, not from faster replication.</div>
+        <div class="tk"><b>Conflicts need a policy</b>Last write wins discards data. Merging or CRDTs keep it, at the cost of more thought.</div>
+        <div class="tk"><b>Quorums are tunable</b>w + r &gt; n gives overlap; smaller w or r gives speed and fault tolerance.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th></th><th>Single leader</th><th>Multi-leader</th><th>Leaderless</th></tr></thead>
+        <tbody>
+          <tr><td>Writes go to</td><td>One node</td><td>Any leader (one per region / device)</td><td>Several replicas directly</td></tr>
+          <tr><td>Conflicts</td><td>None, the leader orders writes</td><td>Yes, must be resolved</td><td>Yes, versions must be reconciled</td></tr>
+          <tr><td>Failure handling</td><td>Failover (risky)</td><td>Other leaders keep going</td><td>Quorums tolerate failed nodes</td></tr>
+          <tr><td>Good for</td><td>Most applications</td><td>Multi-region, offline-first apps</td><td>High availability, low latency</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch06.js"></script>
+</body>
+</html>

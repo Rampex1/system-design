@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Philosophy of Streaming Systems: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="13">
+<header class="ch-hero">
+  <span class="eyebrow">Part III · Derived Data</span>
+  <div class="big">13</div>
+  <h1>A Philosophy of Streaming Systems</h1>
+  <p class="lede">What if an application were built as one ordered log of events, with every database, cache and index treated as a view derived from it? This chapter asks what that design buys you in correctness and flexibility.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="unbundling">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Unbundling the database</h2>
+          <p>Inside a database, indexes, materialized views and replicas are all kept in sync with the base data automatically. <strong>Unbundling</strong> rebuilds that arrangement out of separate systems: an event log is the source of truth, and each specialised store (cache, search index, analytics) is a consumer that builds its own view.</p>
+          <p>Need a new view? Start a new consumer at <strong>offset 0</strong> and let it replay history. Nobody else has to change.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Append a few events and watch every view update.</li><li>Add the new "price alerts" view and watch it catch up.</li><li>Notice the old views never paused.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c13-unbundled"><figcaption>Each coloured marker is a consumer's <b>offset</b> in the shared log. A view is correct up to its marker.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="idempotence">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Exactly once, end to end</h2>
+          <p>Networks lose replies, so clients retry. If the server can't recognise a retry, the same request runs twice and the customer is charged twice. Making one component "exactly once" doesn't help when the duplicate comes from the client.</p>
+          <p>The fix is an <strong>end-to-end</strong> one: the client attaches a unique <strong>request ID</strong>, and the server records which IDs it has already applied, so a duplicate becomes a no-op.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Raise the reply loss and make a few payments.</li><li>Count how many times the account was charged.</li><li>Turn on request IDs and repeat.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c13-idempotence"><figcaption>Requests that reach the server are <b>always applied</b>. Only the reply can be lost, so the client has no way to tell "lost request" from "lost reply".</figcaption></figure>
+    </section>
+
+    <section class="concept" id="constraints">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Constraints through a log</h2>
+          <p>A uniqueness rule, such as "one account per username", needs some point where competing requests are put in order. If two nodes each check their own copy and then write, both can say yes.</p>
+          <p>Instead, route every request for the same key to the <strong>same log partition</strong>. One consumer reads it sequentially and the first claim wins. This gives you <strong>integrity</strong> without a distributed transaction. The cost is <strong>timeliness</strong>: the answer arrives a moment later, asynchronously.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Fire two simultaneous sign-ups in "check then write" mode.</li><li>See both succeed, then collide.</li><li>Switch to "partition by key" and fire again.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c13-unique"><figcaption>Both people try to register the same name at the same instant. <b>Rose</b> marks a broken constraint that someone now has to clean up.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Log as the source of truth</b>Everything else is a derived view you can rebuild by replaying it.</div>
+        <div class="tk"><b>New views are cheap</b>Replay from the start; no migration that touches existing systems.</div>
+        <div class="tk"><b>Duplicates come from the edges</b>Only an ID minted by the client and checked at the server removes them for good.</div>
+        <div class="tk"><b>Order one key in one place</b>A partition per key turns concurrent conflicts into a simple sequence.</div>
+        <div class="tk"><b>Integrity over timeliness</b>Results can arrive late and be fixed later. Corrupt data can't be undone.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th></th><th>Timeliness</th><th>Integrity</th></tr></thead>
+        <tbody>
+          <tr><td>Means</td><td>Readers see up-to-date state</td><td>No corruption, loss or contradiction</td></tr>
+          <tr><td>If violated</td><td>Stale for a while; resolves itself</td><td>Permanent until someone repairs it</td></tr>
+          <tr><td>Stream systems</td><td>Relax it (asynchronous)</td><td>Keep it (ordering + idempotence)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch13.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch Processing: Data Systems Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-ch="11">
+<header class="ch-hero">
+  <span class="eyebrow">Part III · Derived Data</span>
+  <div class="big">11</div>
+  <h1>Batch Processing</h1>
+  <p class="lede">A batch job takes a large, fixed set of input, runs for minutes or hours, and writes a new output. It never changes its input, so if something breaks halfway you can just run the job again.</p>
+  <div class="chips"></div>
+</header>
+
+<main class="layout">
+  <aside class="rail"></aside>
+  <div>
+    <section class="concept" id="pipeline">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Composable pipelines</h2>
+          <p>Unix tools each do one small thing: filter lines, pick a field, sort, count. Because they all read and write plain text streams, you can <strong>chain them</strong> into a pipeline that answers a real question, like "which pages fail most often?"</p>
+          <p>Distributed batch frameworks scale up the same idea. Each stage reads <strong>immutable input</strong>, writes new output, and knows nothing about the stages around it.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Step through the pipeline one command at a time.</li><li>Click any stage to inspect its output.</li><li>Watch how quickly <code>grep</code> and <code>uniq</code> shrink the data.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c11-pipeline"><figcaption>Each box is a separate process. The <b>line count</b> under each box is how much data reaches the next stage.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="mapreduce">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Map, shuffle, reduce</h2>
+          <p><strong>Mappers</strong> read input splits in parallel and emit key–value pairs. The <strong>shuffle</strong> sends each key to a reducer chosen by hashing the key, so all values for one key arrive at the same place, sorted. <strong>Reducers</strong> then combine each key's values.</p>
+          <p>If one key is far more common than the others, a <strong>hot key</strong>, one reducer gets most of the work while the rest sit idle.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Play the job and follow one colour through the shuffle.</li><li>Change the number of reducers.</li><li>Turn on the hot key and compare reducer loads.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c11-mapreduce"><figcaption>Records are coloured by key. The shuffle guarantees that <b>one key goes to exactly one reducer</b>, which is what makes skew painful.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="joins">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Two ways to join</h2>
+          <p>To join a big <strong>events</strong> dataset with a <strong>users</strong> table, a <strong>sort-merge join</strong> reshuffles both sides by user ID so matching records meet on the same worker. It works for any sizes, but moves nearly everything across the network.</p>
+          <p>If the users table is small, a <strong>broadcast hash join</strong> copies all of it to every worker. The big side never moves.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Run each strategy and compare records moved.</li><li>Grow the users table with the slider.</li><li>Find the point where broadcasting stops paying off.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c11-joins"><figcaption>Four workers each hold a slice of the events. <b>Network cost</b> counts every record that has to cross between machines.</figcaption></figure>
+    </section>
+
+    <section class="concept" id="faults">
+      <div class="concept-head">
+        <div>
+          <span class="idx"></span>
+          <h2>Failure = run it again</h2>
+          <p>Batch tasks are <strong>deterministic</strong> and read immutable inputs, so when a machine dies the scheduler simply <strong>reruns its tasks</strong> somewhere else. Finished work on healthy machines is kept.</p>
+          <p>There's a catch: intermediate map output often lives on the mapper's local disk. If that machine dies before reducers have fetched it, those map tasks must run again too.</p>
+        </div>
+        <div class="try"><span class="eyebrow">Try</span><ul><li>Start the job and let it finish cleanly.</li><li>Restart, then kill worker 2 halfway through the map stage.</li><li>Compare total time and tasks rerun.</li></ul></div>
+      </div>
+      <figure class="viz" data-viz="c11-faults"><figcaption>Gantt chart of tasks per worker. <b>Rose bars</b> are lost work. Reducers can't start until every map output exists.</figcaption></figure>
+    </section>
+
+    <section class="takeaways" id="takeaways">
+      <h2>Takeaways</h2>
+      <div class="tk-grid">
+        <div class="tk"><b>Inputs are never modified</b>Every job writes new output, so bugs are fixable: correct the code and rerun.</div>
+        <div class="tk"><b>The shuffle is the expensive part</b>Moving data between machines, sorted by key, usually dominates a job's cost.</div>
+        <div class="tk"><b>Pick joins by size</b>Small table? Broadcast it. Two big tables? Sort-merge, partitioned by key.</div>
+        <div class="tk"><b>Skew kills parallelism</b>A job finishes only when its slowest task does, and hot keys make some tasks very slow.</div>
+        <div class="tk"><b>Retry is the recovery plan</b>Deterministic tasks over immutable data make fault tolerance simple.</div>
+      </div>
+      <table class="compare">
+        <thead><tr><th></th><th>Sort-merge join</th><th>Broadcast hash join</th></tr></thead>
+        <tbody>
+          <tr><td>Data moved</td><td>Both sides, partitioned by join key</td><td>Small side × number of workers</td></tr>
+          <tr><td>Memory</td><td>Streams sorted runs; low</td><td>Small side must fit in RAM on every worker</td></tr>
+          <tr><td>Best when</td><td>Both inputs are large</td><td>One input is small</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="../js/site.js"></script>
+<script src="../js/ch11.js"></script>
+</body>
+</html>
