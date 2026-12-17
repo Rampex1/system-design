@@ -217,6 +217,6 @@
       out.set({ 'avg in system': (area / Math.max(1, ticks)).toFixed(1), 'M/M/1 predicts': (util.value / 100 / (1 - util.value / 100)).toFixed(1) });
     }
     chart();
-    setInterval(tick, 90);
+    setInterval(() => A.onscreen(fig) && tick(), 90);
   });
 })();

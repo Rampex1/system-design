@@ -42,7 +42,7 @@
       }
     }
     tick();
-    setInterval(tick, 420);
+    setInterval(() => A.onscreen(fig) && tick(), 420);
   });
 
   // ---------- 1.2 ETL / ELT pipeline ----------

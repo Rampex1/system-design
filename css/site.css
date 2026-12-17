@@ -181,6 +181,7 @@ code, kbd { font: 500 0.86em var(--mono); background: var(--surface2); border: 1
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--line); }
 .seg button { font: 500 12.5px var(--sans); color: var(--muted); background: none; border: 0; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .slider { display: inline-flex; align-items: center; gap: 10px; font: 500 12.5px var(--mono); color: var(--muted); }
 .slider b { color: var(--ink); min-width: 3ch; font-weight: 600; }

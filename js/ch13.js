@@ -91,6 +91,7 @@
     }
     reset();
     setInterval(() => {
+      if (!A.onscreen(fig)) return;
       let moved = false;
       views.forEach((v) => { if (v.on && v.off < events.length) { v.off++; moved = true; } });
       if (moved) { fresh = -1; render(); }
@@ -112,7 +113,7 @@
 
     function reset() { balance = 100; ledger = []; seen = new Set(); payments = 0; charges = 0; clientMsg = 'ready'; render(); }
     async function pay() {
-      if (busy) return; busy = true; payBtn.disabled = true;
+      if (busy) return; busy = true; payBtn.disabled = true; A.lock(fig, true);
       payments++;
       const id = nextId++;
       for (let attempt = 1; attempt <= 6; attempt++) {
@@ -126,7 +127,7 @@
         if (!lost) { clientMsg = 'confirmed ✓'; break; }
         clientMsg = 'timed out…'; render(); await A.sleep(250);
       }
-      render(); busy = false; payBtn.disabled = false;
+      render(); busy = false; payBtn.disabled = false; A.lock(fig, false);
     }
     function render() {
       const svg = A.clear(scene);
@@ -180,7 +181,7 @@
     }
     const set = (b, a, c, bad) => { b.line.textContent = a; b.line2.textContent = c || ''; b.r.style.stroke = bad ? 'var(--c4)' : ''; b.r.style.strokeWidth = bad ? 2 : ''; };
     async function fire(seedOnly) {
-      if (busy) return; busy = true; go.disabled = true;
+      if (busy) return; busy = true; go.disabled = true; A.lock(fig, true);
       const name = A.pick(['nova', 'pixel', 'orbit', 'fern', 'quill']);
       set(t.ana, `wants "${name}"`); set(t.ben, `wants "${name}"`); t.note.textContent = '';
       tries++;
@@ -211,7 +212,7 @@
         t.note.textContent = 'One partition, one consumer, one order: the constraint holds.';
       }
       out.set({ attempts: tries, 'duplicate accounts': dupes });
-      busy = false; go.disabled = false;
+      busy = false; go.disabled = false; A.lock(fig, false);
     }
     build();
     fire();

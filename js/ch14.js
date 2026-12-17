@@ -138,7 +138,7 @@
       [0, 0.5, 1].forEach((f) => { A.el('line', { x1: 70, x2: 870, y1: Y(f * DAYS * RATE), y2: Y(f * DAYS * RATE), stroke: 'var(--line)' }, svg); A.text(svg, 62, Y(f * DAYS * RATE) + 4, Math.round(f * DAYS * RATE).toLocaleString(), 'lbl sm end'); });
       for (let m = 0; m <= 12; m += 3) A.text(svg, X((m / 12) * DAYS), 270, m ? `month ${m}` : 'start', 'lbl sm mid');
       A.el('line', { x1: X(0), y1: Y(0), x2: X(DAYS), y2: Y(DAYS * RATE), stroke: 'var(--muted)', 'stroke-dasharray': '5 5' }, svg);
-      A.text(svg, X(120), Y(120 * RATE) - 10, 'kept forever', 'lbl sm');
+      A.text(svg, X(DAYS) - 6, Y(DAYS * RATE) - 10, 'kept forever', 'lbl sm end');
       const pts = [];
       for (let d = 0; d <= day; d += 1) pts.push(`${X(d)},${Y(held(d, R))}`);
       A.el('path', { d: `M${X(0)},${Y(0)} L${pts.join(' L')} L${X(day)},${Y(0)} Z`, fill: 'var(--accent)', 'fill-opacity': '.18', stroke: 'none' }, svg);

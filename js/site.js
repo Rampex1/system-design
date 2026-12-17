@@ -96,6 +96,11 @@
     return { set(obj) { A.clear(box); for (const k in obj) { const s = A.h('span', {}, box); s.append(k + ' '); A.h('b', { text: obj[k] }, s); } } };
   };
 
+  /** Disable a figure's mode toggles while an animation runs, so a switch can't cut it short. */
+  A.lock = (fig, on) => fig.querySelectorAll('.seg button').forEach((b) => { b.disabled = on; });
+  /** For looping figures: skip ticks while the figure is scrolled away or the tab is hidden. */
+  A.onscreen = (fig) => fig.dataset.onscreen === '1' && !document.hidden;
+
   // ---------- registry: chapter scripts call Atlas.viz('name', fig => {...}) ----------
   const registry = {};
   A.viz = (name, fn) => { registry[name] = fn; };
@@ -109,7 +114,8 @@
         try { fn(e.target); } catch (err) { console.error('viz', e.target.dataset.viz, err); }
       }
     }, { rootMargin: '300px' });
-    document.querySelectorAll('[data-viz]').forEach((f) => io.observe(f));
+    const vis = new IntersectionObserver((entries) => entries.forEach((e) => { e.target.dataset.onscreen = e.isIntersecting ? '1' : ''; }));
+    document.querySelectorAll('[data-viz]').forEach((f) => { io.observe(f); vis.observe(f); });
   }
 
   // ---------- page chrome ----------

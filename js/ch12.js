@@ -136,7 +136,7 @@
       if (txt.log) txt.log.textContent = settled ? 'in order' : 'ordered';
     }
     async function race() {
-      if (busy) return; busy = true; fire.disabled = true;
+      if (busy) return; busy = true; fire.disabled = true; A.lock(fig, true);
       const va = 20 + Math.floor(Math.random() * 40), vb = va + 5 + Math.floor(Math.random() * 30);
       const v = { a: va, b: vb };
       txt.a.textContent = `$${va}`; txt.b.textContent = `$${vb}`;
@@ -162,7 +162,7 @@
       if (vals.cache !== vals.db || vals.index !== vals.db) drift++;
       paint(true);
       out.set({ races: runs, 'ended inconsistent': drift });
-      busy = false; fire.disabled = false;
+      busy = false; fire.disabled = false; A.lock(fig, false);
     }
     build();
   });
