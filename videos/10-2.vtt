@@ -1,0 +1,220 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.201
+An online auction for an old guitar is about to close.
+
+00:00:03.380 --> 00:00:06.800
+In the very last second, Mei and Omar both click buy now.
+
+00:00:06.863 --> 00:00:08.920
+Their clicks land on two different servers.
+
+00:00:08.930 --> 00:00:11.467
+And each server says: you won.
+
+00:00:11.588 --> 00:00:15.329
+One guitar, two winners. The servers have to agree on one
+
+00:00:15.339 --> 00:00:18.596
+answer, and stick to it, even if one of them crashes.
+
+00:00:18.717 --> 00:00:20.616
+That's called consensus.
+
+00:00:20.916 --> 00:00:24.261
+So use five servers, and let them vote for a leader.
+
+00:00:24.271 --> 00:00:27.064
+Every click now goes through that one server.
+
+00:00:27.731 --> 00:00:29.664
+Mei's click gets there first.
+
+00:00:29.786 --> 00:00:31.812
+The leader writes it in its log.
+
+00:00:31.934 --> 00:00:33.473
+But it doesn't tell her yet.
+
+00:00:33.653 --> 00:00:37.033
+Only one server has it. If that one crashes right now,
+
+00:00:37.043 --> 00:00:38.744
+nobody has been promised anything.
+
+00:00:38.982 --> 00:00:41.182
+First, it sends that entry to the others.
+
+00:00:41.304 --> 00:00:44.688
+Two of them save it. With the leader, that's three out of five.
+
+00:00:44.752 --> 00:00:48.206
+A majority. Only now does Mei hear that she won.
+
+00:00:48.270 --> 00:00:51.155
+The entry is committed, and it can't be taken back.
+
+00:00:51.486 --> 00:00:54.378
+Omar's click is next in the same log, so he's told it's sold
+
+00:00:54.388 --> 00:00:55.196
+already.
+
+00:00:55.375 --> 00:00:57.053
+Why not wait for all five?
+
+00:00:57.070 --> 00:00:59.932
+Because then one broken server would stop every sale.
+
+00:01:00.112 --> 00:01:03.636
+But why three? Because now the leader dies.
+
+00:01:03.757 --> 00:01:06.986
+The others need a new one, and a new leader needs three votes
+
+00:01:06.996 --> 00:01:10.300
+too. Two servers never heard about Mei.
+
+00:01:10.421 --> 00:01:13.597
+Could one of them get three votes without anybody noticing?
+
+00:01:16.625 --> 00:01:21.159
+No. Server four can get its own vote, and server five's.
+
+00:01:21.222 --> 00:01:24.510
+The third has to come from a server that has Mei's entry.
+
+00:01:24.520 --> 00:01:27.707
+And it says no: your log is behind mine.
+
+00:01:27.828 --> 00:01:31.313
+So server two wins instead, and it gives the others what they
+
+00:01:31.323 --> 00:01:35.272
+missed. Any two majorities share at least one server,
+
+00:01:35.282 --> 00:01:37.378
+so somebody always remembers.
+
+00:01:37.708 --> 00:01:39.718
+And if the old leader comes back?
+
+00:01:39.728 --> 00:01:42.753
+Every election has a number, called a term.
+
+00:01:42.933 --> 00:01:46.433
+It sees that two is higher than one, and steps down.
+
+00:01:46.497 --> 00:01:48.651
+This recipe is called Raft.
+
+00:01:48.830 --> 00:01:53.422
+The price? Every decision has to wait for a majority to answer.
+
+00:01:53.486 --> 00:01:56.541
+And if three of the five are down, the last two won't decide
+
+00:01:56.551 --> 00:01:59.657
+anything. They stop, and wait.
+
+00:01:59.957 --> 00:02:02.250
+Now a different day, and another guitar.
+
+00:02:02.488 --> 00:02:04.921
+Three servers are in Paris, two in New York.
+
+00:02:05.042 --> 00:02:08.062
+Nothing crashes. But the cable between them breaks.
+
+00:02:08.072 --> 00:02:09.971
+That's called a network partition.
+
+00:02:10.093 --> 00:02:12.537
+Both sides are running, and both have customers.
+
+00:02:12.600 --> 00:02:14.452
+Paris has three out of five.
+
+00:02:14.516 --> 00:02:17.819
+A majority, so it carries on, and Mei wins.
+
+00:02:18.243 --> 00:02:20.211
+Omar can only reach New York.
+
+00:02:20.228 --> 00:02:23.729
+It has two servers, and no idea what Paris is doing.
+
+00:02:24.152 --> 00:02:25.644
+What should it tell him?
+
+00:02:28.208 --> 00:02:31.151
+It could say: sorry, try again later.
+
+00:02:31.574 --> 00:02:34.019
+Omar is annoyed, but there's one winner.
+
+00:02:34.036 --> 00:02:36.492
+Or it could say: you won.
+
+00:02:36.915 --> 00:02:40.214
+Omar is happy, until the cable is fixed, and there are two
+
+00:02:40.224 --> 00:02:41.263
+winners again.
+
+00:02:41.687 --> 00:02:44.660
+That's the CAP theorem. While the network is split,
+
+00:02:44.670 --> 00:02:47.590
+you can be consistent, or you can answer everyone.
+
+00:02:47.654 --> 00:02:50.899
+Not both. When it's whole, you don't have to choose.
+
+00:02:51.079 --> 00:02:54.366
+But staying correct still costs time, because each decision
+
+00:02:54.376 --> 00:02:55.706
+waits for a majority.
+
+00:02:55.769 --> 00:02:58.295
+And you can choose separately for each feature.
+
+00:02:58.416 --> 00:03:01.522
+The winning bid? Refuse. Comments?
+
+00:03:01.586 --> 00:03:04.425
+Accept them on both sides, and merge them later.
+
+00:03:04.848 --> 00:03:08.651
+The number of viewers? An old one is fine.
+
+00:03:08.951 --> 00:03:12.649
+Choosing a leader, holding a lock, giving out a username.
+
+00:03:12.771 --> 00:03:15.594
+They're all the same problem: many machines,
+
+00:03:15.604 --> 00:03:19.065
+one answer. It's very hard to get right, so don't write your
+
+00:03:19.075 --> 00:03:23.431
+own. Use something proven, like etcd or ZooKeeper,
+
+00:03:23.441 --> 00:03:26.419
+and keep only the small, important facts in it.
+
+00:03:26.749 --> 00:03:29.096
+The guitar photos can live somewhere else.
+
+00:03:29.106 --> 00:03:30.796
+And remember why it works.
+
+00:03:31.034 --> 00:03:33.153
+Any two majorities share a member.
+
+00:03:33.170 --> 00:03:35.846
+That's how a group of machines keeps a promise,
+
+00:03:36.026 --> 00:03:38.448
+even when some of them are gone.

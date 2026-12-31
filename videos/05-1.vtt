@@ -1,0 +1,232 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.481
+Maya is getting a sofa delivered.
+
+00:00:02.544 --> 00:00:07.171
+Her gate code is 0412, and she types it in correctly.
+
+00:00:07.235 --> 00:00:09.946
+But the driver's phone says 412.
+
+00:00:10.010 --> 00:00:12.709
+The gate stays shut. Nothing crashed.
+
+00:00:13.237 --> 00:00:15.461
+So where did the zero go?
+
+00:00:15.761 --> 00:00:19.176
+Inside a phone, an order is a few values scattered around in
+
+00:00:19.186 --> 00:00:22.327
+memory, and arrows that say where each one is.
+
+00:00:22.506 --> 00:00:24.800
+Those arrows mean nothing on another phone.
+
+00:00:24.979 --> 00:00:28.174
+So before an order can travel, it's flattened into a plain row
+
+00:00:28.184 --> 00:00:30.303
+of bytes. That's encoding.
+
+00:00:30.483 --> 00:00:33.438
+The other side reads the row, and builds the order again.
+
+00:00:33.618 --> 00:00:36.248
+A popular way to write it is JSON.
+
+00:00:36.311 --> 00:00:37.768
+You can read it yourself.
+
+00:00:37.832 --> 00:00:41.251
+Order forty-two, slot three, for three o'clock.
+
+00:00:41.315 --> 00:00:44.985
+And there is the bug. The app stored the gate code as a number,
+
+00:00:44.995 --> 00:00:47.021
+and numbers don't start with a zero.
+
+00:00:47.085 --> 00:00:52.409
+So 0412 became 412. The fix is a pair of quotes.
+
+00:00:52.472 --> 00:00:55.903
+A gate code is text. It only looks like a number.
+
+00:00:56.203 --> 00:00:59.332
+The van drives off. But look at what we're sending.
+
+00:00:59.396 --> 00:01:01.573
+This order takes thirty-two bytes.
+
+00:01:01.811 --> 00:01:03.930
+The actual values are these seven.
+
+00:01:04.051 --> 00:01:06.693
+Sixteen more are field names, with their quotes.
+
+00:01:06.931 --> 00:01:09.440
+And we send those same names with every order,
+
+00:01:09.450 --> 00:01:10.339
+forever.
+
+00:01:10.402 --> 00:01:12.579
+Both phones already know the names.
+
+00:01:12.701 --> 00:01:14.402
+What could you send instead?
+
+00:01:16.349 --> 00:01:17.819
+You could agree on numbers.
+
+00:01:17.940 --> 00:01:21.778
+Field one is the ID, two is the slot, three is the gate code.
+
+00:01:21.899 --> 00:01:24.146
+That shared list is called a schema.
+
+00:01:24.209 --> 00:01:25.887
+Now the message is this short.
+
+00:01:26.009 --> 00:01:28.964
+This byte says "field two, a small number".
+
+00:01:29.027 --> 00:01:30.984
+And this one is the number, three.
+
+00:01:31.105 --> 00:01:32.888
+That was Protocol Buffers.
+
+00:01:33.218 --> 00:01:36.761
+Another format, Avro, drops even the field numbers,
+
+00:01:36.771 --> 00:01:39.540
+and sends only values, in the order of the list.
+
+00:01:39.720 --> 00:01:42.763
+But then the reader has to know exactly which list the writer
+
+00:01:42.773 --> 00:01:44.741
+used, or it reads the wrong thing.
+
+00:01:44.921 --> 00:01:48.770
+So Avro files carry the list along, once, at the top.
+
+00:01:48.950 --> 00:01:51.452
+Thirty-two bytes, ten, or seven.
+
+00:01:51.515 --> 00:01:54.025
+The price is that you can't read the small ones without the
+
+00:01:54.035 --> 00:01:57.304
+schema. For a few thousand orders, don't bother.
+
+00:01:57.367 --> 00:01:59.946
+For ten million a day, that's three hundred and twenty
+
+00:01:59.956 --> 00:02:02.307
+megabytes, or a hundred, or seventy.
+
+00:02:02.487 --> 00:02:05.879
+Compressing the JSON helps too, because the same names keep
+
+00:02:05.889 --> 00:02:07.277
+repeating.
+
+00:02:07.577 --> 00:02:09.650
+Next month, the app gets a new field.
+
+00:02:09.713 --> 00:02:12.204
+A note for the driver, number four.
+
+00:02:12.267 --> 00:02:14.770
+Now the new app opens an order from yesterday.
+
+00:02:14.833 --> 00:02:17.370
+No note there, so it shows a blank.
+
+00:02:17.794 --> 00:02:21.469
+New code reading old data is called backward compatibility.
+
+00:02:21.532 --> 00:02:23.187
+But not everyone updates.
+
+00:02:23.425 --> 00:02:26.700
+Ben's phone still has the old app, and it gets an order with
+
+00:02:26.710 --> 00:02:29.445
+field four. It's never heard of four.
+
+00:02:29.462 --> 00:02:31.790
+So it skips it, and reads the rest.
+
+00:02:32.214 --> 00:02:35.575
+Old code reading new data is forward compatibility.
+
+00:02:35.638 --> 00:02:36.782
+You need both.
+
+00:02:36.962 --> 00:02:39.111
+So never make a new field required.
+
+00:02:39.121 --> 00:02:42.982
+The old orders don't have it, and they'd all be rejected.
+
+00:02:43.282 --> 00:02:46.736
+One more trap. The team removes the time slot.
+
+00:02:46.800 --> 00:02:49.936
+A year later, someone adds a floor number, and gives it the
+
+00:02:49.946 --> 00:02:54.329
+free number, two. Now Ben opens an order from last year.
+
+00:02:54.509 --> 00:02:57.243
+Field two is three. What does his app say?
+
+00:03:00.074 --> 00:03:03.029
+Floor three. It meant three o'clock.
+
+00:03:03.092 --> 00:03:06.779
+There's no error, just Ben, carrying a sofa up the stairs.
+
+00:03:06.842 --> 00:03:09.589
+So retire old numbers, and always pick a new one.
+
+00:03:09.768 --> 00:03:11.644
+Order numbers can bite you too.
+
+00:03:11.707 --> 00:03:14.453
+The shop grows, and the ID field is made bigger,
+
+00:03:14.470 --> 00:03:16.264
+to hold more than two billion.
+
+00:03:16.386 --> 00:03:19.754
+The old app still has the small field, so it cuts the number
+
+00:03:19.764 --> 00:03:22.115
+down to fit, and shows nonsense.
+
+00:03:22.295 --> 00:03:23.602
+No error there either.
+
+00:03:23.665 --> 00:03:27.676
+And renaming? With numbered fields, rename whatever you like.
+
+00:03:27.798 --> 00:03:30.481
+The name never travels, only the number does.
+
+00:03:30.491 --> 00:03:32.599
+In JSON, the name does travel.
+
+00:03:32.779 --> 00:03:34.991
+Rename it, and the old app can't find it.
+
+00:03:35.054 --> 00:03:36.639
+So give every field a number.
+
+00:03:36.703 --> 00:03:39.844
+The name can change. The number can't.

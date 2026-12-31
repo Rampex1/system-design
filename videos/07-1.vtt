@@ -1,0 +1,217 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.690
+It's midnight, and Priya's phone wakes her up.
+
+00:00:02.753 --> 00:00:05.314
+One of her four servers is about to fall over.
+
+00:00:05.377 --> 00:00:07.543
+The other three have almost nothing to do.
+
+00:00:07.560 --> 00:00:09.040
+She's paying for all four.
+
+00:00:09.371 --> 00:00:11.003
+Why aren't they helping?
+
+00:00:11.303 --> 00:00:13.627
+Her company tracks refrigerated trucks.
+
+00:00:13.637 --> 00:00:16.371
+Every truck sends its temperature every five seconds.
+
+00:00:16.551 --> 00:00:19.970
+Sixty thousand trucks, so twelve thousand writes a second.
+
+00:00:20.150 --> 00:00:22.664
+Say one server can handle four thousand.
+
+00:00:22.843 --> 00:00:26.026
+Copies of the database won't help, because every copy has to
+
+00:00:26.036 --> 00:00:29.072
+store every write. So split the data instead.
+
+00:00:29.600 --> 00:00:33.375
+Four servers, a quarter of the work each, three thousand writes
+
+00:00:33.385 --> 00:00:35.883
+each. Each part is called a shard.
+
+00:00:35.893 --> 00:00:39.858
+It isn't free. If one job needs data from two shards,
+
+00:00:40.037 --> 00:00:42.017
+two machines now have to agree.
+
+00:00:42.034 --> 00:00:45.303
+So if one server can still cope, stay with one.
+
+00:00:45.366 --> 00:00:48.665
+Priya's can't. So the question is how you decide what goes
+
+00:00:48.675 --> 00:00:49.726
+where.
+
+00:00:50.026 --> 00:00:53.395
+Priya split it by date. January to March on A,
+
+00:00:53.405 --> 00:00:55.860
+April to June on B, and so on.
+
+00:00:56.191 --> 00:00:57.915
+It has one big advantage.
+
+00:00:57.979 --> 00:01:01.022
+If you want everything from February, you ask one server,
+
+00:01:01.032 --> 00:01:02.362
+and read it in order.
+
+00:01:02.542 --> 00:01:05.799
+Now it's one minute past midnight, on the first of July.
+
+00:01:06.222 --> 00:01:07.819
+Every truck sends a reading.
+
+00:01:07.882 --> 00:01:09.073
+Where do they go?
+
+00:01:11.996 --> 00:01:16.217
+All to server C. Because every reading is from right now,
+
+00:01:16.280 --> 00:01:18.527
+and "now" belongs to one server.
+
+00:01:18.591 --> 00:01:21.673
+The other three are holding dates that nobody's writing to.
+
+00:01:21.795 --> 00:01:25.303
+That's a hot spot. And buying a fifth server wouldn't change a
+
+00:01:25.313 --> 00:01:26.113
+thing.
+
+00:01:26.276 --> 00:01:29.069
+In October, the whole crowd just moves on to D.
+
+00:01:29.248 --> 00:01:32.993
+By New Year's Eve, every server holds the same amount of data.
+
+00:01:33.056 --> 00:01:35.872
+But at any moment, one of them does all the work.
+
+00:01:35.994 --> 00:01:39.309
+An even share of data isn't an even share of traffic.
+
+00:01:39.609 --> 00:01:42.785
+So don't split by time. Split by truck.
+
+00:01:42.964 --> 00:01:46.303
+Take the truck's number, and run it through a hash function.
+
+00:01:46.366 --> 00:01:49.321
+It turns any key into a number that looks random.
+
+00:01:49.443 --> 00:01:52.154
+But the same truck always gets the same number.
+
+00:01:52.218 --> 00:01:54.836
+Now give each server a range of those numbers.
+
+00:01:54.900 --> 00:01:59.956
+Truck 481 goes to D. Its neighbour, 482, goes to A.
+
+00:02:00.287 --> 00:02:02.778
+Next door in numbers, far apart in storage.
+
+00:02:02.957 --> 00:02:06.330
+So the twelve thousand writes that all hit server C spread out,
+
+00:02:06.347 --> 00:02:08.106
+to about three thousand each.
+
+00:02:08.170 --> 00:02:11.376
+And the price? One truck's history is still easy.
+
+00:02:11.386 --> 00:02:14.777
+It's all on one server, and there you can keep it sorted by
+
+00:02:14.787 --> 00:02:17.487
+time, so an hour is quick to read.
+
+00:02:17.504 --> 00:02:20.059
+But ask for the last hour from every truck,
+
+00:02:20.069 --> 00:02:23.977
+and now you have to ask all four, and put the answers together.
+
+00:02:24.277 --> 00:02:26.280
+Hashing can't fix everything.
+
+00:02:26.344 --> 00:02:29.682
+Suppose Priya puts each customer on one server,
+
+00:02:29.745 --> 00:02:31.354
+so their reports are easy.
+
+00:02:31.417 --> 00:02:35.243
+One customer, BigFrost, owns half of all the trucks.
+
+00:02:35.423 --> 00:02:38.470
+Same name, same hash, same server.
+
+00:02:38.592 --> 00:02:41.489
+That one gets seven and a half thousand writes a second.
+
+00:02:41.610 --> 00:02:43.075
+The rest get fifteen hundred.
+
+00:02:43.085 --> 00:02:45.041
+So cut the big one into pieces.
+
+00:02:45.163 --> 00:02:48.954
+BigFrost one, BigFrost two, up to eight.
+
+00:02:49.284 --> 00:02:51.647
+Each of their trucks belongs to one piece.
+
+00:02:51.827 --> 00:02:55.358
+Eight names, eight different hashes, about seven hundred and
+
+00:02:55.368 --> 00:02:59.212
+fifty writes each. But a report for BigFrost now has to add up
+
+00:02:59.222 --> 00:03:02.637
+eight answers. So you only do this for the few customers that
+
+00:03:02.647 --> 00:03:03.447
+need it.
+
+00:03:03.622 --> 00:03:06.298
+Social networks have the same trouble with celebrities.
+
+00:03:06.420 --> 00:03:10.392
+One famous post, one key, one server, and millions of people
+
+00:03:10.402 --> 00:03:14.089
+asking for it at once. No hash can split a single key.
+
+00:03:14.152 --> 00:03:15.285
+Only you can.
+
+00:03:15.406 --> 00:03:18.953
+So a range keeps neighbours together, and risks a hot spot.
+
+00:03:19.133 --> 00:03:22.610
+A hash spreads them out, and some questions go to everyone.
+
+00:03:22.732 --> 00:03:25.252
+Priya's data was spread over four servers.
+
+00:03:25.262 --> 00:03:27.103
+Her traffic was all on one.
+
+00:03:27.283 --> 00:03:30.180
+Spread the traffic, not just the data.

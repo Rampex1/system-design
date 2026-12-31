@@ -1,0 +1,208 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:04.020
+Ari is a singer. On Monday she changes her stage name to Ari
+
+00:00:04.030 --> 00:00:04.830
+Vale.
+
+00:00:04.878 --> 00:00:07.891
+On Tuesday, some playlists in the app have the new name.
+
+00:00:08.071 --> 00:00:10.201
+Millions of others still have the old one.
+
+00:00:10.381 --> 00:00:13.789
+No machine has crashed, and nobody has lost any data.
+
+00:00:13.852 --> 00:00:17.737
+It's just one name. Why is it so hard to change?
+
+00:00:18.037 --> 00:00:20.191
+Let's see how the app saves a playlist.
+
+00:00:20.255 --> 00:00:22.172
+The first version used documents.
+
+00:00:22.182 --> 00:00:26.484
+Here's one: a name, and inside it, a list of songs.
+
+00:00:26.547 --> 00:00:28.933
+A document looks a lot like the screen.
+
+00:00:29.357 --> 00:00:32.219
+Fetch one, and you can draw the whole playlist.
+
+00:00:32.340 --> 00:00:35.407
+You can add a new field whenever you like, without asking
+
+00:00:35.417 --> 00:00:39.134
+anyone. But your code then has to cope with old playlists that
+
+00:00:39.144 --> 00:00:40.206
+never had one.
+
+00:00:40.386 --> 00:00:42.865
+But a song can be in more than one playlist.
+
+00:00:43.045 --> 00:00:45.763
+Look at North. Its title is written in both,
+
+00:00:45.773 --> 00:00:47.613
+and so is the name of its singer.
+
+00:00:47.677 --> 00:00:49.629
+The second shape is tables.
+
+00:00:49.639 --> 00:00:52.717
+Each song gets one row, each artist gets one row,
+
+00:00:52.727 --> 00:00:55.775
+and a third table says which song goes in which playlist.
+
+00:00:55.838 --> 00:00:58.271
+So Road trip starts with song 42.
+
+00:00:58.393 --> 00:01:00.674
+42 is North, by artist 9.
+
+00:01:00.738 --> 00:01:05.191
+And 9 is Ari. The Study playlist points to the very same row.
+
+00:01:05.254 --> 00:01:09.266
+A playlist has many songs, and a song can be in many playlists.
+
+00:01:09.387 --> 00:01:12.552
+That's called many to many, and tables handle it well.
+
+00:01:12.882 --> 00:01:14.711
+The third shape is a graph.
+
+00:01:14.949 --> 00:01:18.380
+Every thing is a dot, and every connection is an arrow.
+
+00:01:18.803 --> 00:01:21.909
+North is here once, with two playlists pointing at it.
+
+00:01:22.031 --> 00:01:24.440
+It's the same data all three times.
+
+00:01:24.968 --> 00:01:28.411
+What changes is which questions are easy.
+
+00:01:28.711 --> 00:01:32.497
+Now back to Monday. With documents, Ari's name is copied into
+
+00:01:32.507 --> 00:01:36.027
+eight million playlists. At a thousand updates a second,
+
+00:01:36.037 --> 00:01:38.388
+fixing them all takes more than two hours.
+
+00:01:38.452 --> 00:01:41.953
+And if the job crashes halfway, you get Tuesday.
+
+00:01:42.132 --> 00:01:45.698
+Two names for one person, and no way to tell which copies you
+
+00:01:45.708 --> 00:01:46.620
+can trust.
+
+00:01:46.683 --> 00:01:49.650
+With tables, her name is in exactly one place.
+
+00:01:49.830 --> 00:01:52.704
+Change that row, and every playlist is right,
+
+00:01:52.767 --> 00:01:55.200
+because all they ever stored was a number.
+
+00:01:55.263 --> 00:01:58.427
+And why a number? Because names change.
+
+00:01:58.607 --> 00:02:02.212
+9 means nothing to anybody, so it never has to.
+
+00:02:02.229 --> 00:02:05.633
+That's called normalization: store each fact once,
+
+00:02:05.643 --> 00:02:06.856
+and point to it.
+
+00:02:06.920 --> 00:02:08.714
+The price comes when you read.
+
+00:02:08.731 --> 00:02:11.913
+The phone wants a list inside a playlist, but tables only have
+
+00:02:11.923 --> 00:02:16.318
+flat rows. So to draw it, the database has to find the entries,
+
+00:02:16.335 --> 00:02:20.521
+match each one to a song, and match that song to an artist.
+
+00:02:20.643 --> 00:02:23.656
+Matching rows up like this is called a join.
+
+00:02:23.777 --> 00:02:26.914
+It's quick with an index, but you pay for it every time someone
+
+00:02:26.924 --> 00:02:30.699
+opens a playlist. If that gets too slow, you can save the
+
+00:02:30.709 --> 00:02:32.758
+finished list for popular playlists.
+
+00:02:32.996 --> 00:02:36.717
+You just have to remember to redo it when something changes.
+
+00:02:37.017 --> 00:02:39.752
+Here's a concert poster from 2019.
+
+00:02:39.989 --> 00:02:43.246
+Her old name is on it. When she changes her name,
+
+00:02:43.368 --> 00:02:44.883
+should this change too?
+
+00:02:47.807 --> 00:02:51.616
+No. This is what was printed that night, and that's never going
+
+00:02:51.626 --> 00:02:55.812
+to change. It looks like a copy, but it's a different fact.
+
+00:02:55.875 --> 00:02:58.563
+So ask one question of every copy.
+
+00:02:58.801 --> 00:03:02.441
+If the original changes tomorrow, should this change with it?
+
+00:03:02.504 --> 00:03:04.449
+If yes, point to the original.
+
+00:03:04.466 --> 00:03:06.934
+If no, keep it.
+
+00:03:07.234 --> 00:03:08.935
+So which shape do you pick?
+
+00:03:09.173 --> 00:03:12.623
+Documents suit things you load in one go, like a playlist or a
+
+00:03:12.633 --> 00:03:16.064
+receipt. Tables suit facts that lots of things share,
+
+00:03:16.127 --> 00:03:19.264
+like a singer's name. Graphs are for when the connections are
+
+00:03:19.274 --> 00:03:21.532
+the question, like who knows whom.
+
+00:03:21.712 --> 00:03:23.576
+Plenty of apps use more than one.
+
+00:03:23.697 --> 00:03:26.880
+Store each fact once. And if you do copy it,
+
+00:03:26.890 --> 00:03:28.789
+do it on purpose.

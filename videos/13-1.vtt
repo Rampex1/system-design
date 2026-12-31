@@ -1,0 +1,211 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.451
+The library app tells Ines that the last copy of her book is on
+
+00:00:03.461 --> 00:00:06.393
+the shelf. She walks twenty minutes in the rain.
+
+00:00:06.515 --> 00:00:09.036
+At the desk, they tell her somebody borrowed it ten minutes
+
+00:00:09.046 --> 00:00:13.928
+ago. The desk is right. So why didn't the app know?
+
+00:00:14.228 --> 00:00:17.137
+Picture the old library, with a single database.
+
+00:00:17.316 --> 00:00:20.023
+Next to the loans, it keeps an index, so you can look up a
+
+00:00:20.033 --> 00:00:24.063
+person quickly. When Luis borrows a book, the database updates
+
+00:00:24.073 --> 00:00:26.158
+the index too, in the same step.
+
+00:00:26.488 --> 00:00:27.500
+You never think about it.
+
+00:00:27.510 --> 00:00:29.595
+The copy simply follows the original.
+
+00:00:29.658 --> 00:00:32.864
+But the library grows. It wants a proper search,
+
+00:00:32.874 --> 00:00:34.552
+and screens in every branch.
+
+00:00:34.732 --> 00:00:38.232
+Each is a separate system, with its own copy of the facts.
+
+00:00:38.354 --> 00:00:41.710
+So the checkout program saves the loan, tells search,
+
+00:00:41.720 --> 00:00:43.875
+gets no answer, and gives up.
+
+00:00:44.298 --> 00:00:48.008
+Now they disagree. That's what sent Ines out into the rain.
+
+00:00:48.308 --> 00:00:51.170
+So let's rebuild what the database did for us,
+
+00:00:51.234 --> 00:00:52.854
+but with separate systems.
+
+00:00:53.033 --> 00:00:56.785
+Checkout does one thing. It adds each loan to a list,
+
+00:00:56.795 --> 00:01:00.872
+in order. Everything else reads that list, and builds its own
+
+00:01:00.882 --> 00:01:04.464
+copy. Each one moves along at its own speed,
+
+00:01:04.481 --> 00:01:06.206
+and remembers its place.
+
+00:01:06.385 --> 00:01:09.840
+Copy C84 goes out. The screens have seen it.
+
+00:01:09.961 --> 00:01:13.717
+Look at the markers. Which ones still say it's on the shelf?
+
+00:01:16.641 --> 00:01:19.805
+Search does. It stopped one entry short.
+
+00:01:20.135 --> 00:01:23.230
+So does reports, which is even further behind.
+
+00:01:23.560 --> 00:01:26.824
+Nothing is broken here. Each copy is correct,
+
+00:01:26.834 --> 00:01:30.632
+up to its marker. And if search was switched off for an hour,
+
+00:01:30.642 --> 00:01:32.680
+it carries on from where it stopped.
+
+00:01:32.860 --> 00:01:34.213
+Nothing gets lost.
+
+00:01:34.392 --> 00:01:37.116
+This is called unbundling the database.
+
+00:01:37.295 --> 00:01:39.793
+You take the parts that used to live in one box,
+
+00:01:39.803 --> 00:01:41.423
+and connect them with a log.
+
+00:01:41.753 --> 00:01:44.600
+That lets you pick the best tool for each job.
+
+00:01:44.610 --> 00:01:46.833
+It also decides when the work happens.
+
+00:01:47.013 --> 00:01:50.374
+A view does the hard part early, when a loan is written.
+
+00:01:50.496 --> 00:01:55.100
+Then when Ines asks a question, the answer is already waiting.
+
+00:01:55.400 --> 00:01:58.095
+Now the library wants something new: suggestions,
+
+00:01:58.105 --> 00:01:59.679
+based on what people borrow.
+
+00:01:59.916 --> 00:02:02.217
+Start a new reader at the very first entry,
+
+00:02:02.227 --> 00:02:04.079
+and let it replay the whole history.
+
+00:02:04.258 --> 00:02:07.249
+Search and the screens keep working the whole time.
+
+00:02:07.579 --> 00:02:10.163
+Nobody has to stop the library to add a feature.
+
+00:02:10.342 --> 00:02:13.321
+When it has caught up, compare a few answers by hand,
+
+00:02:13.338 --> 00:02:16.293
+then switch it on. If you don't like it, delete it.
+
+00:02:16.356 --> 00:02:17.721
+The list is still there.
+
+00:02:17.900 --> 00:02:21.118
+None of this is free. The copies agree a moment later,
+
+00:02:21.128 --> 00:02:24.625
+not at once. And you now have many systems to look after.
+
+00:02:24.635 --> 00:02:27.748
+If one database does everything you need, keep the one
+
+00:02:27.758 --> 00:02:31.428
+database. You can always add a log later, when a second kind of
+
+00:02:31.438 --> 00:02:33.035
+view turns up.
+
+00:02:33.335 --> 00:02:37.010
+Let's go back to Ines. The app was ten minutes behind.
+
+00:02:37.073 --> 00:02:38.624
+That's one kind of mistake.
+
+00:02:38.687 --> 00:02:41.933
+Here's another. Ines and Luis both get a message:
+
+00:02:42.112 --> 00:02:44.684
+your copy is reserved. Same book.
+
+00:02:45.108 --> 00:02:47.912
+Which mistake will fix itself, if you just wait?
+
+00:02:50.835 --> 00:02:54.406
+The first one. The app catches up, and it's right again.
+
+00:02:54.469 --> 00:02:57.768
+The second never does. Somebody has to phone one of them and
+
+00:02:57.778 --> 00:03:01.186
+apologise. Being up to date is called timeliness.
+
+00:03:01.249 --> 00:03:03.148
+Being right is called integrity.
+
+00:03:03.328 --> 00:03:05.280
+Most apps can live with a delay.
+
+00:03:05.290 --> 00:03:08.315
+Almost none can live with broken promises.
+
+00:03:08.615 --> 00:03:10.653
+And you can take it one step further.
+
+00:03:10.833 --> 00:03:14.514
+Today, a phone asks once, and shows an old answer until you
+
+00:03:14.524 --> 00:03:17.491
+refresh. But the phone can be a reader too.
+
+00:03:17.555 --> 00:03:20.297
+When the book comes back, the change flows through to her
+
+00:03:20.307 --> 00:03:22.948
+screen, and it updates by itself.
+
+00:03:23.186 --> 00:03:24.841
+So let the copies be late.
+
+00:03:25.078 --> 00:03:27.174
+Just never let the promise be wrong.
+
+00:03:27.191 --> 00:03:29.102
+Ines would agree.

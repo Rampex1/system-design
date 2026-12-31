@@ -1,0 +1,220 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.602
+Last year, the city's food inspectors found ten dirty kitchens
+
+00:00:03.612 --> 00:00:06.730
+in Northside. In Southside, they found none.
+
+00:00:06.852 --> 00:00:08.386
+But here's the strange part.
+
+00:00:08.396 --> 00:00:11.246
+The kitchens are exactly as clean in both places.
+
+00:00:11.368 --> 00:00:14.578
+One in ten has a problem, north or south.
+
+00:00:14.816 --> 00:00:17.736
+So how did the city's own records get it so wrong?
+
+00:00:18.036 --> 00:00:21.943
+Go back four years. There are a hundred visits to hand out.
+
+00:00:22.123 --> 00:00:25.171
+The office is in Northside, so it gets a few more:
+
+00:00:25.350 --> 00:00:28.823
+sixty, against forty. One in ten has a problem,
+
+00:00:28.833 --> 00:00:30.836
+so they find six, and four.
+
+00:00:31.074 --> 00:00:32.938
+Then the city buys some software.
+
+00:00:33.117 --> 00:00:36.231
+Its job sounds sensible: look at last year,
+
+00:00:36.241 --> 00:00:39.289
+and lean towards the place where more problems were found.
+
+00:00:39.468 --> 00:00:41.866
+So Northside gets sixty nine visits.
+
+00:00:41.987 --> 00:00:44.014
+More visits find more problems.
+
+00:00:44.193 --> 00:00:45.975
+So next year, eighty three.
+
+00:00:46.097 --> 00:00:49.709
+And then ninety six. Southside gets four visits,
+
+00:00:49.719 --> 00:00:53.580
+and a spotless record. Four visits can't find much.
+
+00:00:53.759 --> 00:00:55.995
+More visits, so more problems found.
+
+00:00:56.116 --> 00:00:58.491
+So a worse record. So more visits.
+
+00:00:58.554 --> 00:01:02.392
+It goes round and round, and each time, it looks more certain.
+
+00:01:02.572 --> 00:01:05.731
+That's a feedback loop. The kitchens never changed.
+
+00:01:05.741 --> 00:01:07.059
+Only the looking did.
+
+00:01:07.297 --> 00:01:09.938
+You can meet the same loop in an online shop.
+
+00:01:09.956 --> 00:01:13.556
+A product at the top gets shown more, so it sells more,
+
+00:01:13.566 --> 00:01:15.186
+so it stays at the top.
+
+00:01:15.610 --> 00:01:18.827
+What if the software didn't lean at all, and simply shared out
+
+00:01:18.837 --> 00:01:20.782
+visits to match last year's finds?
+
+00:01:21.019 --> 00:01:23.916
+Then sixty forty stays sixty forty.
+
+00:01:24.247 --> 00:01:27.446
+It stops growing, but it never heals either.
+
+00:01:27.463 --> 00:01:31.149
+An accident from the first year, kept for good.
+
+00:01:31.449 --> 00:01:34.334
+Now look at how the software scores itself.
+
+00:01:34.398 --> 00:01:36.942
+It said Northside would have the most problems,
+
+00:01:36.952 --> 00:01:39.826
+and it did. Its accuracy is excellent.
+
+00:01:40.006 --> 00:01:41.742
+Nobody wrote an unfair rule.
+
+00:01:41.863 --> 00:01:43.739
+There is no villain in the code.
+
+00:01:43.860 --> 00:01:46.711
+But the clue was there in the very first year.
+
+00:01:46.728 --> 00:01:49.219
+The software only looked at the last column.
+
+00:01:49.398 --> 00:01:51.100
+What should it have compared?
+
+00:01:54.279 --> 00:01:58.372
+Problems per visit. Six out of sixty, and four out of forty.
+
+00:01:58.494 --> 00:02:02.981
+Ten percent, both times. The two places were always the same.
+
+00:02:03.281 --> 00:02:05.284
+These numbers land on people.
+
+00:02:05.406 --> 00:02:07.629
+Amara runs a cafe in Northside.
+
+00:02:07.693 --> 00:02:10.555
+Her fridge is getting old, so she asks the bank for a loan.
+
+00:02:10.735 --> 00:02:12.552
+The bank has never seen her kitchen.
+
+00:02:12.615 --> 00:02:15.455
+It buys the city's scores, and hers is bad,
+
+00:02:15.785 --> 00:02:17.788
+mostly because of where she is.
+
+00:02:18.026 --> 00:02:20.795
+A score for a neighbourhood is not a fact about her.
+
+00:02:21.219 --> 00:02:26.008
+No loan. A cafe just like hers, across the river in Southside,
+
+00:02:26.246 --> 00:02:29.073
+gets one. So she keeps the old fridge.
+
+00:02:29.137 --> 00:02:32.196
+And at the next inspection, guess what they find.
+
+00:02:32.318 --> 00:02:34.878
+The prediction helped to make itself true.
+
+00:02:35.057 --> 00:02:37.920
+When she asks why, nobody can tell her.
+
+00:02:37.983 --> 00:02:41.619
+The computer decided. And taking the word Northside out of the
+
+00:02:41.629 --> 00:02:46.123
+data won't fix it. Her postcode, her rent, even her opening
+
+00:02:46.133 --> 00:02:48.636
+hours can say the same thing in other words.
+
+00:02:48.699 --> 00:02:52.734
+And Southside loses too. Real problems sit there,
+
+00:02:52.797 --> 00:02:54.371
+and nobody comes to look.
+
+00:02:54.492 --> 00:02:58.144
+People can get ill, and the map still says clean.
+
+00:02:58.444 --> 00:03:00.006
+So how do you break the loop?
+
+00:03:00.244 --> 00:03:03.415
+First, send some of the visits at random, every year.
+
+00:03:03.425 --> 00:03:05.288
+It costs a few inspections.
+
+00:03:05.410 --> 00:03:08.256
+But ten random visits to Southside would find about one
+
+00:03:08.266 --> 00:03:11.325
+problem, and that one is enough to make people ask.
+
+00:03:11.447 --> 00:03:15.238
+Second, record where you looked, as well as what you found.
+
+00:03:15.476 --> 00:03:18.779
+Third, give Amara a person who can explain the decision,
+
+00:03:18.796 --> 00:03:22.134
+fix a mistake in her file, and overrule the computer.
+
+00:03:22.558 --> 00:03:26.228
+If you build systems like this, you choose what gets counted,
+
+00:03:26.238 --> 00:03:28.856
+what gets predicted, and who can object.
+
+00:03:29.094 --> 00:03:31.213
+Those look like technical choices.
+
+00:03:31.451 --> 00:03:33.373
+They are choices about people.
+
+00:03:33.494 --> 00:03:37.141
+Before you trust a pattern, remember: your data shows where you
+
+00:03:37.151 --> 00:03:40.247
+looked. Not where the problems are.

@@ -1,0 +1,226 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.359
+At noon, a singer called Luna posts that her tour tickets are
+
+00:00:03.369 --> 00:00:06.486
+on sale. She has thirty million followers.
+
+00:00:06.550 --> 00:00:08.785
+Mia sees it at one minute past.
+
+00:00:08.907 --> 00:00:11.578
+At eight minutes past, Kai is still refreshing,
+
+00:00:11.588 --> 00:00:13.069
+and there's nothing there.
+
+00:00:13.133 --> 00:00:17.040
+No machine has crashed. So what's taking so long?
+
+00:00:17.340 --> 00:00:22.025
+Let's design this feed. The simple way: save every post once.
+
+00:00:22.088 --> 00:00:25.120
+When Kai opens the app, look up all two hundred people he
+
+00:00:25.130 --> 00:00:27.575
+follows, and gather their latest posts.
+
+00:00:27.754 --> 00:00:31.070
+One small tap spreads out into two hundred lookups.
+
+00:00:31.307 --> 00:00:33.090
+That spreading is called fan-out.
+
+00:00:33.153 --> 00:00:35.714
+But twenty thousand people open the feed every second.
+
+00:00:35.893 --> 00:00:38.542
+Times two hundred lookups, that's four million lookups a
+
+00:00:38.552 --> 00:00:39.343
+second.
+
+00:00:39.353 --> 00:00:42.547
+So flip it. Give everyone a ready made feed,
+
+00:00:42.557 --> 00:00:46.123
+like a mailbox. When Ana posts her lunch, drop a copy into the
+
+00:00:46.133 --> 00:00:48.589
+mailbox of each of her two hundred followers.
+
+00:00:49.013 --> 00:00:50.783
+Opening the app is easy now.
+
+00:00:50.800 --> 00:00:52.397
+The feed is already there.
+
+00:00:52.461 --> 00:00:54.882
+And people read far more than they post.
+
+00:00:55.410 --> 00:00:59.301
+Five hundred posts a second, times two hundred mailboxes,
+
+00:00:59.311 --> 00:01:01.198
+is only a hundred thousand writes.
+
+00:01:01.319 --> 00:01:03.113
+That's forty times less work.
+
+00:01:03.235 --> 00:01:06.724
+Then Luna posts, once. How many mailboxes is that?
+
+00:01:08.846 --> 00:01:12.632
+Thirty million. Tess's machines can deliver a hundred and fifty
+
+00:01:12.642 --> 00:01:16.394
+thousand a second, and ordinary posts already use a hundred
+
+00:01:16.404 --> 00:01:19.510
+thousand. What's left needs ten minutes for Luna.
+
+00:01:19.574 --> 00:01:22.424
+Mia was near the front. Kai was near the back.
+
+00:01:22.724 --> 00:01:26.759
+So use both. Ordinary posts still go into mailboxes.
+
+00:01:26.880 --> 00:01:29.023
+Luna's are saved once, in one place.
+
+00:01:29.202 --> 00:01:32.118
+When Kai opens the app, it takes his mailbox,
+
+00:01:32.128 --> 00:01:34.642
+checks Luna's list, and merges the two.
+
+00:01:34.973 --> 00:01:37.986
+One extra lookup, instead of thirty million deliveries.
+
+00:01:38.223 --> 00:01:42.068
+So who counts as a Luna? Tess picks everyone with over a
+
+00:01:42.078 --> 00:01:43.617
+hundred thousand followers.
+
+00:01:43.738 --> 00:01:45.428
+She can move that line later.
+
+00:01:45.491 --> 00:01:48.586
+The price is two systems to look after instead of one.
+
+00:01:48.916 --> 00:01:50.490
+Look at what decided that.
+
+00:01:50.553 --> 00:01:54.560
+Not the number of users. It was how often people post,
+
+00:01:54.570 --> 00:01:58.593
+how often they read, and how lopsided the followers are.
+
+00:01:58.831 --> 00:02:01.124
+Those are called load parameters.
+
+00:02:01.188 --> 00:02:04.166
+Know yours before you pick a design.
+
+00:02:04.466 --> 00:02:07.584
+Now zoom in on one of the servers that hands Kai his feed.
+
+00:02:07.647 --> 00:02:10.946
+Each request takes it ten milliseconds, so it can do a hundred
+
+00:02:10.956 --> 00:02:14.561
+a second. Right now, ninety-five arrive each second.
+
+00:02:14.625 --> 00:02:15.990
+That fits, doesn't it?
+
+00:02:18.053 --> 00:02:20.486
+Only if they arrive evenly, and they don't.
+
+00:02:20.665 --> 00:02:24.549
+They come in clumps. Say a hundred extra requests land at once.
+
+00:02:24.613 --> 00:02:27.707
+A server that's half busy clears them in two seconds.
+
+00:02:27.887 --> 00:02:30.861
+At ninety-five, there's hardly any room to catch up,
+
+00:02:30.871 --> 00:02:32.189
+so it takes twenty.
+
+00:02:32.252 --> 00:02:34.755
+That's why waiting doesn't grow in a straight line.
+
+00:02:34.772 --> 00:02:38.117
+Half busy, a request takes about twenty milliseconds,
+
+00:02:38.127 --> 00:02:41.298
+including its wait. At ninety percent, a hundred.
+
+00:02:41.308 --> 00:02:43.218
+At ninety-five, two hundred.
+
+00:02:43.340 --> 00:02:47.305
+The last bit of capacity is the most expensive you'll ever use.
+
+00:02:47.369 --> 00:02:50.231
+And when the app is slow, what does Kai do?
+
+00:02:50.410 --> 00:02:54.464
+He refreshes, again and again, and every tap is another request
+
+00:02:54.474 --> 00:02:56.860
+in the line. So leave room.
+
+00:02:56.924 --> 00:03:00.564
+With a second server, each one is under half busy.
+
+00:03:00.581 --> 00:03:03.664
+And make the app wait longer before each retry.
+
+00:03:03.843 --> 00:03:06.067
+Your servers will look idle most of the day.
+
+00:03:06.130 --> 00:03:08.017
+That's what you're paying for.
+
+00:03:08.317 --> 00:03:12.770
+One more bad day. A worker crashes halfway through a delivery.
+
+00:03:12.891 --> 00:03:16.631
+Did Kai get his copy? It died before it could say.
+
+00:03:16.641 --> 00:03:18.447
+So another worker starts over.
+
+00:03:18.511 --> 00:03:21.709
+Delivering twice would put the post in his feed twice,
+
+00:03:21.726 --> 00:03:24.008
+so it checks each mailbox first.
+
+00:03:24.338 --> 00:03:27.293
+Already there? Skip it. Missing?
+
+00:03:27.415 --> 00:03:28.373
+Deliver it.
+
+00:03:28.611 --> 00:03:32.053
+The crash is a fault: one part stopped working.
+
+00:03:32.175 --> 00:03:33.818
+You can't prevent every one.
+
+00:03:33.998 --> 00:03:37.649
+But nobody's feed broke, so it never became a failure.
+
+00:03:37.771 --> 00:03:39.971
+So don't just ask if it will scale.
+
+00:03:40.209 --> 00:03:43.014
+Ask what happens when Luna posts.

@@ -1,0 +1,262 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:04.129
+Rosa has $800 in savings, and $200 in checking.
+
+00:00:04.193 --> 00:00:06.742
+She moves one hundred across, to pay the rent.
+
+00:00:06.805 --> 00:00:08.982
+Her bank takes the money out of savings.
+
+00:00:09.046 --> 00:00:10.615
+Then the server loses power.
+
+00:00:10.625 --> 00:00:12.117
+A minute later, it's back.
+
+00:00:12.645 --> 00:00:14.393
+Savings says seven hundred.
+
+00:00:14.514 --> 00:00:16.269
+Checking still says two hundred.
+
+00:00:16.279 --> 00:00:18.027
+A hundred dollars is gone.
+
+00:00:18.090 --> 00:00:19.501
+Where did it go?
+
+00:00:19.801 --> 00:00:23.604
+Nobody stole it. One transfer is really two changes.
+
+00:00:23.621 --> 00:00:25.612
+Take it out here, put it in there.
+
+00:00:25.676 --> 00:00:28.893
+The crash landed right between them, so only the first one was
+
+00:00:28.903 --> 00:00:29.462
+saved.
+
+00:00:29.472 --> 00:00:32.206
+So we tell the database that they belong together.
+
+00:00:32.270 --> 00:00:34.551
+Begin. Take a hundred out.
+
+00:00:34.731 --> 00:00:36.804
+Put a hundred in. Commit.
+
+00:00:36.983 --> 00:00:40.565
+That bundle is called a transaction, and commit means:
+
+00:00:40.687 --> 00:00:42.493
+I'm finished, make it real.
+
+00:00:42.916 --> 00:00:44.466
+Now let's crash it again.
+
+00:00:44.588 --> 00:00:47.961
+This time, the database keeps a log on disk of what it does.
+
+00:00:48.141 --> 00:00:50.128
+Savings goes down to seven hundred.
+
+00:00:50.138 --> 00:00:51.560
+Then the power goes.
+
+00:00:51.740 --> 00:00:54.277
+When it restarts, it reads that log.
+
+00:00:54.340 --> 00:00:56.843
+There's a beginning, and one change.
+
+00:00:56.964 --> 00:00:58.027
+What's missing?
+
+00:01:00.148 --> 00:01:04.358
+There's no commit. So the database puts the eight hundred back,
+
+00:01:04.421 --> 00:01:06.749
+as if the transfer had never started.
+
+00:01:07.080 --> 00:01:09.188
+All of it happens, or none of it.
+
+00:01:09.251 --> 00:01:11.068
+That's called atomicity.
+
+00:01:11.492 --> 00:01:13.792
+Rosa gets an error, and tries again.
+
+00:01:13.802 --> 00:01:16.014
+Out of one, into the other, commit.
+
+00:01:16.078 --> 00:01:18.650
+And from here on, a crash can't take it back.
+
+00:01:18.713 --> 00:01:20.171
+That's durability.
+
+00:01:20.234 --> 00:01:24.339
+One warning. The database can only undo its own work.
+
+00:01:24.402 --> 00:01:27.172
+If your app has already emailed the landlord,
+
+00:01:27.235 --> 00:01:29.401
+no rollback can pull that email back.
+
+00:01:29.464 --> 00:01:32.501
+So send it after the commit, not before.
+
+00:01:32.801 --> 00:01:34.916
+Crashes are half the trouble.
+
+00:01:34.926 --> 00:01:36.592
+The other half is other people.
+
+00:01:36.772 --> 00:01:39.920
+Rosa shares these accounts with Theo, and sometimes they both
+
+00:01:39.930 --> 00:01:40.911
+act at once.
+
+00:01:41.032 --> 00:01:42.757
+Time runs down this page.
+
+00:01:42.937 --> 00:01:45.659
+Rosa takes out a hundred, but hasn't committed yet.
+
+00:01:45.781 --> 00:01:47.412
+Theo reads seven hundred.
+
+00:01:47.476 --> 00:01:50.972
+Then Rosa cancels. Theo has seen a number that never really
+
+00:01:50.982 --> 00:01:51.782
+happened.
+
+00:01:51.980 --> 00:01:55.423
+That's a dirty read. Almost every database prevents it.
+
+00:01:55.545 --> 00:01:57.850
+You only see what has been committed.
+
+00:01:58.150 --> 00:01:59.828
+Here's one that can slip through.
+
+00:01:59.891 --> 00:02:02.522
+They both deposit fifty dollars into checking.
+
+00:02:03.049 --> 00:02:04.839
+Rosa's app reads two hundred.
+
+00:02:04.849 --> 00:02:09.012
+So does Theo's. Rosa's app adds fifty, and saves two fifty.
+
+00:02:09.133 --> 00:02:12.657
+Theo's app does the same sum, and saves two fifty.
+
+00:02:12.837 --> 00:02:14.318
+What should the balance be?
+
+00:02:16.439 --> 00:02:20.121
+Three hundred. Theo's app never saw Rosa's deposit,
+
+00:02:20.131 --> 00:02:21.623
+so it wrote right over it.
+
+00:02:21.687 --> 00:02:23.005
+That's a lost update.
+
+00:02:23.185 --> 00:02:25.536
+The fix: don't do the maths in the app.
+
+00:02:25.599 --> 00:02:27.580
+Tell the database to add fifty.
+
+00:02:27.701 --> 00:02:30.645
+It takes the two deposits one after the other,
+
+00:02:30.708 --> 00:02:34.534
+and both count. If the sum is too complicated for that,
+
+00:02:34.864 --> 00:02:39.178
+lock the row while you work, so the second person has to wait.
+
+00:02:39.478 --> 00:02:42.189
+One more. Theo wants the total.
+
+00:02:42.253 --> 00:02:44.175
+He reads savings: eight hundred.
+
+00:02:44.354 --> 00:02:48.134
+Right then, Rosa's transfer goes through, start to finish.
+
+00:02:48.313 --> 00:02:50.816
+Now he reads checking: three hundred.
+
+00:02:50.833 --> 00:02:53.463
+That's eleven hundred dollars, and there's only a thousand.
+
+00:02:53.642 --> 00:02:56.349
+Both numbers were real. They're just from two different
+
+00:02:56.359 --> 00:02:58.281
+moments. That's read skew.
+
+00:02:58.461 --> 00:03:02.201
+So the database can give him a snapshot: one frozen picture of
+
+00:03:02.211 --> 00:03:04.945
+everything, from the moment he starts.
+
+00:03:05.245 --> 00:03:08.857
+So databases offer this protection in levels,
+
+00:03:08.867 --> 00:03:13.165
+called isolation levels. Read committed only hides unfinished
+
+00:03:13.175 --> 00:03:17.186
+work. Snapshot isolation adds the frozen picture,
+
+00:03:17.250 --> 00:03:19.787
+and often catches lost updates.
+
+00:03:20.024 --> 00:03:22.120
+Serializable is the strictest.
+
+00:03:22.137 --> 00:03:25.232
+The result is always as if everyone had taken turns.
+
+00:03:25.655 --> 00:03:28.750
+Each step up is safer, and costs more waiting,
+
+00:03:28.813 --> 00:03:33.057
+or more retries. Many databases don't start you at the top.
+
+00:03:33.295 --> 00:03:35.565
+PostgreSQL starts you on read committed.
+
+00:03:35.628 --> 00:03:37.411
+So look up what yours does.
+
+00:03:37.474 --> 00:03:40.685
+The low level is fine for showing somebody their balance.
+
+00:03:40.864 --> 00:03:44.272
+When code reads a number, decides, and then moves money,
+
+00:03:44.336 --> 00:03:45.549
+you want the high one.
+
+00:03:45.671 --> 00:03:48.289
+A transaction protects you from a crash.
+
+00:03:48.411 --> 00:03:51.535
+Its isolation level decides how well it protects you from each
+
+00:03:51.545 --> 00:03:52.853
+other.

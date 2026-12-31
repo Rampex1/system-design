@@ -1,0 +1,223 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.325
+Lena runs for the eight o'clock bus.
+
+00:00:02.335 --> 00:00:04.756
+The board says it leaves at eight fifteen.
+
+00:00:04.820 --> 00:00:07.612
+A friend texted her earlier that it was cancelled.
+
+00:00:07.629 --> 00:00:09.667
+The driver says it was always running.
+
+00:00:09.731 --> 00:00:11.931
+Three people, three stories.
+
+00:00:12.169 --> 00:00:14.393
+Who's right, and how would you find out?
+
+00:00:14.816 --> 00:00:19.207
+The office looks it up. Trip sixty four, eight fifteen,
+
+00:00:19.217 --> 00:00:22.961
+running. Each update replaced the one before it.
+
+00:00:23.141 --> 00:00:25.353
+The story of the morning is gone.
+
+00:00:25.653 --> 00:00:28.778
+So change what you save. Instead of the latest answer,
+
+00:00:28.788 --> 00:00:32.172
+save every event. Six in the morning: planned for eight.
+
+00:00:32.236 --> 00:00:34.808
+Six thirty: bus seventeen assigned.
+
+00:00:34.871 --> 00:00:38.175
+Ten past seven: cancelled, because the road is closed.
+
+00:00:38.354 --> 00:00:41.286
+Seven forty: back on, for eight fifteen.
+
+00:00:41.408 --> 00:00:43.283
+Nobody ever edits an old line.
+
+00:00:43.405 --> 00:00:45.988
+If one was wrong, you add another that corrects it.
+
+00:00:46.168 --> 00:00:48.561
+To get the current state, start with nothing,
+
+00:00:48.571 --> 00:00:50.261
+and apply the events in order.
+
+00:00:50.440 --> 00:00:52.954
+Leaves at eight. With bus seventeen.
+
+00:00:53.076 --> 00:00:55.926
+Cancelled. And then, running again.
+
+00:00:55.990 --> 00:00:57.466
+That's event sourcing.
+
+00:00:57.476 --> 00:00:59.189
+Now you can go back in time.
+
+00:00:59.612 --> 00:01:01.766
+Lena's friend looked at seven twenty.
+
+00:01:01.946 --> 00:01:03.252
+What did the board say?
+
+00:01:05.932 --> 00:01:09.107
+Stop the replay at seven twenty, and there it is.
+
+00:01:09.229 --> 00:01:11.418
+Cancelled. Her friend was right.
+
+00:01:11.481 --> 00:01:14.675
+And you can ask new questions later, like how many trips were
+
+00:01:14.685 --> 00:01:17.954
+lost to closed roads, because the reason was saved.
+
+00:01:18.134 --> 00:01:20.508
+The old table could never have told you.
+
+00:01:20.572 --> 00:01:24.021
+What does it cost? The history only grows, so you save the
+
+00:01:24.031 --> 00:01:26.603
+state now and then, and replay from there.
+
+00:01:26.783 --> 00:01:29.541
+And replaying must not repeat the side effects.
+
+00:01:29.720 --> 00:01:32.195
+You don't want to text a thousand people that yesterday's bus
+
+00:01:32.205 --> 00:01:33.372
+is cancelled.
+
+00:01:33.672 --> 00:01:35.814
+Another day, another puzzle.
+
+00:01:35.936 --> 00:01:38.979
+The control room counts arrivals every five minutes.
+
+00:01:38.989 --> 00:01:41.921
+At eight oh five it says zero buses came.
+
+00:01:42.043 --> 00:01:43.872
+But Lena is standing right there.
+
+00:01:43.889 --> 00:01:47.239
+She just got off one. Did the bus not count?
+
+00:01:47.419 --> 00:01:49.909
+Bus seventeen arrived at eight oh four.
+
+00:01:50.031 --> 00:01:52.958
+But it had no signal, so the message only got through at eight
+
+00:01:52.968 --> 00:01:55.331
+twelve. So there are two times.
+
+00:01:55.395 --> 00:01:57.595
+When it happened, and when you heard about it.
+
+00:01:57.775 --> 00:02:01.085
+Now cut the day into five minute windows, and count the buses
+
+00:02:01.095 --> 00:02:04.712
+in each. Which window should this one go in?
+
+00:02:07.450 --> 00:02:10.301
+The first. It happened at eight oh four.
+
+00:02:10.538 --> 00:02:14.290
+If you count by when you heard, a dead radio looks like a busy
+
+00:02:14.300 --> 00:02:17.807
+ten minutes past eight. Of course, this trusts the clock on the
+
+00:02:17.817 --> 00:02:18.961
+bus.
+
+00:02:19.261 --> 00:02:21.345
+Those windows sit side by side.
+
+00:02:21.409 --> 00:02:23.930
+They can also overlap: the last five minutes,
+
+00:02:23.940 --> 00:02:27.777
+updated every minute. Then one bus counts in several windows.
+
+00:02:27.899 --> 00:02:32.022
+Or, for taps in the bus app, a window can simply close after a
+
+00:02:32.032 --> 00:02:36.368
+long silence. One window for each visit, however long it lasts.
+
+00:02:36.668 --> 00:02:40.622
+One problem left. When is it safe to publish the first window?
+
+00:02:40.952 --> 00:02:43.745
+Wait forever, and the board is useless.
+
+00:02:43.866 --> 00:02:47.687
+So the system makes a guess: I've probably heard everything up
+
+00:02:47.697 --> 00:02:51.071
+to eight oh five. That guess is called a watermark.
+
+00:02:51.250 --> 00:02:54.647
+Most messages are only seconds late, so it's usually right.
+
+00:02:54.768 --> 00:02:56.574
+When it passes, publish.
+
+00:02:56.695 --> 00:03:00.858
+But it's only a guess. Bus seventeen turns up behind it.
+
+00:03:00.979 --> 00:03:04.329
+Now you choose. Drop it, and stay a little wrong.
+
+00:03:04.393 --> 00:03:06.640
+Or keep the window's count around for a while,
+
+00:03:06.703 --> 00:03:08.498
+and send out a corrected number.
+
+00:03:08.798 --> 00:03:12.027
+Last question. What if the program that counts the buses
+
+00:03:12.037 --> 00:03:14.574
+crashes halfway? It has counted four.
+
+00:03:14.696 --> 00:03:17.419
+If it starts again from zero, that's slow.
+
+00:03:17.482 --> 00:03:20.820
+If it guesses its place, it may count a bus twice.
+
+00:03:20.942 --> 00:03:23.932
+So every few seconds, it saves two things together:
+
+00:03:23.995 --> 00:03:26.184
+the count, and its place in the log.
+
+00:03:26.305 --> 00:03:29.860
+After a crash, it picks up both, and carries on as if nothing
+
+00:03:29.870 --> 00:03:30.670
+happened.
+
+00:03:30.799 --> 00:03:34.218
+So when a live number looks strange, ask when it happened,
+
+00:03:34.235 --> 00:03:36.065
+not when you heard.

@@ -1,0 +1,235 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.498
+Nina runs a bike shop. A customer puts a chain on the counter,
+
+00:00:03.508 --> 00:00:07.020
+and she scans it. The price takes six seconds to come up.
+
+00:00:07.084 --> 00:00:08.762
+Last year, it was instant.
+
+00:00:08.883 --> 00:00:11.130
+Same program. Same computer.
+
+00:00:11.658 --> 00:00:13.278
+So what changed?
+
+00:00:13.578 --> 00:00:16.556
+The program keeps its prices in one plain file.
+
+00:00:16.620 --> 00:00:19.285
+When a price is set, it adds a line at the end.
+
+00:00:19.348 --> 00:00:21.119
+A chain is twenty-four dollars.
+
+00:00:21.183 --> 00:00:24.358
+A bell is eight. Then the chain goes up to twenty-nine.
+
+00:00:24.781 --> 00:00:28.143
+Nothing gets erased. That's called an append-only log.
+
+00:00:28.206 --> 00:00:30.832
+And writing to it is about as fast as a disk can go,
+
+00:00:30.842 --> 00:00:33.576
+because it just carries on from where it stopped.
+
+00:00:33.907 --> 00:00:35.446
+Reading is another story.
+
+00:00:35.509 --> 00:00:39.016
+To find the chain, you start at the top, read every line,
+
+00:00:39.026 --> 00:00:40.530
+and keep the last match.
+
+00:00:40.710 --> 00:00:42.574
+With three lines, that's nothing.
+
+00:00:42.637 --> 00:00:45.390
+But Nina's file now has eighty million lines,
+
+00:00:45.400 --> 00:00:47.113
+at around forty bytes each.
+
+00:00:47.293 --> 00:00:50.759
+Over three gigabytes, to find the price of one chain.
+
+00:00:50.938 --> 00:00:52.930
+There are your six seconds.
+
+00:00:53.230 --> 00:00:56.877
+So we add a cheat sheet. For each part, keep in memory how far
+
+00:00:56.887 --> 00:00:59.111
+into the file its latest line starts.
+
+00:00:59.534 --> 00:01:03.105
+Chain, sixteen bytes in. Bell, nine.
+
+00:01:03.284 --> 00:01:06.042
+Now look up chain, and jump straight there.
+
+00:01:06.222 --> 00:01:08.933
+One read, instead of eighty million lines.
+
+00:01:08.997 --> 00:01:10.554
+That's called a hash index.
+
+00:01:10.564 --> 00:01:13.271
+It isn't free. When the chain goes up again,
+
+00:01:13.281 --> 00:01:16.510
+you add the line, and then you also update the index.
+
+00:01:16.520 --> 00:01:18.419
+Every index works like this.
+
+00:01:18.482 --> 00:01:22.134
+Reads get faster, and every write gets a second job.
+
+00:01:22.434 --> 00:01:24.611
+Meanwhile, the file only grows.
+
+00:01:24.675 --> 00:01:28.106
+Three prices for a chain, and only the last one matters.
+
+00:01:28.227 --> 00:01:31.155
+So now and then, the program starts a new file,
+
+00:01:31.165 --> 00:01:34.399
+and in the background it copies the newest price for each part,
+
+00:01:34.578 --> 00:01:36.135
+then throws the old file away.
+
+00:01:36.145 --> 00:01:37.963
+That's compaction.
+
+00:01:38.263 --> 00:01:42.235
+Two problems are left. The cheat sheet has to hold every single
+
+00:01:42.245 --> 00:01:45.602
+part in memory. And it can't answer a question like "everything
+
+00:01:45.612 --> 00:01:46.965
+from bell to chain".
+
+00:01:47.203 --> 00:01:50.077
+Both get easy if the file is in alphabetical order.
+
+00:01:50.140 --> 00:01:52.468
+But prices arrive in any order.
+
+00:01:52.532 --> 00:01:55.854
+And you can't squeeze a line into the middle of a file without
+
+00:01:55.864 --> 00:01:57.530
+rewriting everything after it.
+
+00:01:57.954 --> 00:01:59.156
+How would you do it?
+
+00:02:01.777 --> 00:02:03.687
+You sort first, and write second.
+
+00:02:03.867 --> 00:02:06.376
+New prices go into a small table in memory,
+
+00:02:06.386 --> 00:02:08.250
+which is easy to keep sorted.
+
+00:02:08.429 --> 00:02:11.217
+When it fills up, the whole table is written out as a sorted
+
+00:02:11.227 --> 00:02:14.148
+file, and that file never changes again.
+
+00:02:14.269 --> 00:02:16.470
+The table in memory is a memtable.
+
+00:02:16.533 --> 00:02:19.152
+The sorted file is an SSTable.
+
+00:02:19.331 --> 00:02:20.893
+What if the power goes out?
+
+00:02:21.130 --> 00:02:24.696
+Memory is wiped. So every price also goes into a plain log
+
+00:02:24.706 --> 00:02:27.626
+first. It's only read after a crash.
+
+00:02:27.748 --> 00:02:31.058
+And with a sorted file, the cheat sheet can be tiny.
+
+00:02:31.068 --> 00:02:33.431
+It only needs the first part in each block.
+
+00:02:33.611 --> 00:02:37.084
+Chain comes after cable and before fork, so it can only be in
+
+00:02:37.094 --> 00:02:38.458
+this block.
+
+00:02:38.758 --> 00:02:40.610
+Soon there are several files.
+
+00:02:40.674 --> 00:02:44.402
+To find the chain, check memory, then the newest file,
+
+00:02:44.412 --> 00:02:46.160
+and stop at the first match.
+
+00:02:46.339 --> 00:02:48.400
+You never even reach the old price.
+
+00:02:48.580 --> 00:02:52.006
+The slow case is a part that isn't there, because you'd search
+
+00:02:52.016 --> 00:02:55.199
+every file. So each file carries a tiny summary that can say
+
+00:02:55.209 --> 00:02:56.934
+"definitely not in here".
+
+00:02:57.113 --> 00:02:58.473
+That's a Bloom filter.
+
+00:02:58.483 --> 00:03:00.498
+And in the background, files get merged.
+
+00:03:00.677 --> 00:03:03.702
+Both are sorted, so you walk down them side by side,
+
+00:03:03.765 --> 00:03:07.185
+and when a part shows up twice, keep the newer price.
+
+00:03:07.608 --> 00:03:09.600
+What if Nina stops selling bells?
+
+00:03:09.779 --> 00:03:12.758
+You can't erase the bell from a file that never changes.
+
+00:03:12.879 --> 00:03:15.660
+So you write a new note that says "deleted".
+
+00:03:15.840 --> 00:03:19.027
+It's called a tombstone. And at the next merge,
+
+00:03:19.091 --> 00:03:20.432
+they both disappear.
+
+00:03:20.495 --> 00:03:23.300
+All of that together is called an LSM tree.
+
+00:03:23.317 --> 00:03:25.297
+It takes in writes very quickly.
+
+00:03:25.418 --> 00:03:28.903
+The cost is that merging copies the same prices again and
+
+00:03:28.913 --> 00:03:32.635
+again. Write it now, tidy it up later.

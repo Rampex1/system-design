@@ -1,0 +1,241 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.609
+Maya adds a gate code to her delivery.
+
+00:00:02.626 --> 00:00:03.997
+She sees it on her screen.
+
+00:00:04.007 --> 00:00:07.561
+Saved. Ten minutes later, she moves the delivery from three
+
+00:00:07.571 --> 00:00:10.243
+o'clock to four. That's saved too.
+
+00:00:10.253 --> 00:00:12.094
+But now the gate code is gone.
+
+00:00:12.215 --> 00:00:15.530
+Every request succeeded, and nobody deleted anything.
+
+00:00:15.594 --> 00:00:16.715
+So what happened?
+
+00:00:17.015 --> 00:00:19.018
+The website runs on four servers.
+
+00:00:19.082 --> 00:00:22.357
+That day, the team released a new version, the one that knows
+
+00:00:22.367 --> 00:00:25.318
+about gate codes. You can't just switch everything off,
+
+00:00:25.328 --> 00:00:28.387
+so you upgrade one server, check it, then the next.
+
+00:00:28.509 --> 00:00:30.001
+That's a rolling upgrade.
+
+00:00:30.122 --> 00:00:33.565
+For an hour or so, old and new code run side by side,
+
+00:00:33.582 --> 00:00:36.858
+sharing one database. Maya's first request went to a new
+
+00:00:36.868 --> 00:00:40.067
+server. Her second one went to an old one.
+
+00:00:40.367 --> 00:00:42.533
+Watch the old server do its job.
+
+00:00:42.550 --> 00:00:45.849
+It reads the order from the database, and copies out the fields
+
+00:00:45.859 --> 00:00:49.673
+it knows. ID, and slot. Gate?
+
+00:00:50.096 --> 00:00:52.239
+Never heard of it, so it's left out.
+
+00:00:52.476 --> 00:00:55.567
+Then it changes the slot to four, and saves the whole order
+
+00:00:55.577 --> 00:00:58.230
+back. What ends up in the database?
+
+00:01:00.909 --> 00:01:02.901
+An order with an ID and a slot.
+
+00:01:02.964 --> 00:01:06.193
+The old server wiped out the gate code, and it never even knew
+
+00:01:06.203 --> 00:01:09.653
+there was one. No error, because as far as it could tell,
+
+00:01:09.663 --> 00:01:11.446
+the order was complete.
+
+00:01:11.746 --> 00:01:15.614
+Let's rewind. The first fix: when you read a field you don't
+
+00:01:15.624 --> 00:01:17.673
+understand, keep it anyway.
+
+00:01:17.795 --> 00:01:19.798
+You don't need to know what it means.
+
+00:01:20.326 --> 00:01:21.992
+Just write it back with the rest.
+
+00:01:22.114 --> 00:01:23.989
+Some libraries do this for you.
+
+00:01:24.053 --> 00:01:26.969
+But if your own code copies the order into another shape on the
+
+00:01:26.979 --> 00:01:29.748
+way, the leftovers still fall out.
+
+00:01:29.812 --> 00:01:32.964
+The second fix: don't send the whole order back.
+
+00:01:33.027 --> 00:01:34.938
+Send only the thing that changed.
+
+00:01:35.117 --> 00:01:38.653
+Set the slot to four, and leave everything else alone.
+
+00:01:38.953 --> 00:01:41.618
+The order you release things in helps too.
+
+00:01:41.855 --> 00:01:44.903
+First, teach every server to read and keep the new field,
+
+00:01:44.921 --> 00:01:46.784
+but don't let anyone write it yet.
+
+00:01:46.848 --> 00:01:50.186
+Only when the last old server is gone, start writing it.
+
+00:01:50.250 --> 00:01:53.066
+And if step two goes badly, you can go back.
+
+00:01:53.129 --> 00:01:56.247
+The version you return to already knows the field.
+
+00:01:56.547 --> 00:01:59.154
+A week later, every server is new.
+
+00:01:59.217 --> 00:02:00.953
+But look inside the database.
+
+00:02:01.133 --> 00:02:04.878
+Most orders were saved by the old code, some of them years ago.
+
+00:02:05.115 --> 00:02:07.153
+You can replace code in an hour.
+
+00:02:07.217 --> 00:02:10.759
+The data stays. You could rewrite every old row,
+
+00:02:10.769 --> 00:02:13.538
+but on a big table that takes a very long time.
+
+00:02:13.718 --> 00:02:17.237
+So most databases leave old rows alone, and fill in a blank
+
+00:02:17.247 --> 00:02:18.333
+when you read one.
+
+00:02:18.350 --> 00:02:20.260
+And phones are worse than servers.
+
+00:02:20.324 --> 00:02:22.926
+You can't make people update an app, so old versions keep
+
+00:02:22.936 --> 00:02:24.428
+writing old data for months.
+
+00:02:24.550 --> 00:02:26.553
+And it isn't only databases.
+
+00:02:26.675 --> 00:02:29.839
+When one server calls another, the message is seconds old,
+
+00:02:29.902 --> 00:02:32.277
+but the other server might run a different version.
+
+00:02:32.340 --> 00:02:34.111
+A job can pause overnight.
+
+00:02:34.175 --> 00:02:36.398
+A message can sit in a queue for days.
+
+00:02:36.461 --> 00:02:38.557
+And a row can wait for years.
+
+00:02:38.737 --> 00:02:41.681
+Calls between servers have a second trap.
+
+00:02:41.860 --> 00:02:44.095
+You ask another service to book a van.
+
+00:02:44.275 --> 00:02:46.417
+It does, but the reply gets lost.
+
+00:02:46.539 --> 00:02:48.681
+Did it work? You can't tell.
+
+00:02:48.698 --> 00:02:51.584
+So ask again, with the same order number.
+
+00:02:52.007 --> 00:02:54.719
+The other side sees that it already booked that one,
+
+00:02:54.782 --> 00:02:56.692
+and you don't get two vans.
+
+00:02:56.756 --> 00:02:58.596
+Now take that paused job.
+
+00:02:58.660 --> 00:03:00.763
+An order comes in at seven.
+
+00:03:00.773 --> 00:03:04.134
+The job charges the card, and then it waits for morning.
+
+00:03:04.465 --> 00:03:08.627
+At midnight, someone releases new code, with one extra step.
+
+00:03:08.749 --> 00:03:11.948
+At eight, the job wakes up and goes on to step three.
+
+00:03:12.069 --> 00:03:14.154
+Which now says "wait for morning".
+
+00:03:14.217 --> 00:03:16.151
+So the sofa comes a day late.
+
+00:03:16.330 --> 00:03:19.072
+Let jobs that already started finish on the code they started
+
+00:03:19.082 --> 00:03:19.803
+with.
+
+00:03:19.813 --> 00:03:22.049
+So before you release, try this.
+
+00:03:22.112 --> 00:03:25.527
+Write an order with the new code, change it with the old code,
+
+00:03:25.537 --> 00:03:27.018
+and read it with the new.
+
+00:03:27.197 --> 00:03:28.875
+Is everything still there?
+
+00:03:29.055 --> 00:03:31.715
+If you don't recognise something, don't throw it away.
+
+00:03:31.725 --> 00:03:33.938
+Someone else might need it.

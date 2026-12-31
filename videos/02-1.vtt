@@ -1,0 +1,226 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.777
+Tess runs a photo app. Her dashboard says the feed loads in
+
+00:00:03.787 --> 00:00:05.697
+ninety-six milliseconds on average.
+
+00:00:05.818 --> 00:00:07.589
+That's about a tenth of a second.
+
+00:00:07.653 --> 00:00:10.492
+Then there's Ines, one of her most loyal users.
+
+00:00:10.555 --> 00:00:13.011
+She writes, your app takes forever.
+
+00:00:13.133 --> 00:00:14.892
+Tess checks the numbers again.
+
+00:00:14.909 --> 00:00:17.284
+They're right. And so is Ines.
+
+00:00:17.301 --> 00:00:18.433
+How?
+
+00:00:18.733 --> 00:00:20.987
+Here are the last thousand loads.
+
+00:00:20.997 --> 00:00:22.756
+Each square is ten of them.
+
+00:00:22.820 --> 00:00:25.368
+Nine hundred and eighty took forty milliseconds.
+
+00:00:25.490 --> 00:00:27.830
+The other twenty took almost three seconds.
+
+00:00:28.160 --> 00:00:29.734
+Now work out the average.
+
+00:00:29.913 --> 00:00:32.892
+Add up all the waiting, divide by a thousand,
+
+00:00:32.955 --> 00:00:36.560
+and you get ninety-six. But look at the squares.
+
+00:00:36.682 --> 00:00:39.010
+Who waited ninety-six milliseconds?
+
+00:00:41.340 --> 00:00:45.329
+Nobody. The average is a number that never happened to anyone.
+
+00:00:45.508 --> 00:00:50.506
+So do this instead. Line the loads up, from fastest to slowest.
+
+00:00:50.628 --> 00:00:53.521
+Stop halfway. Half the loads were this fast,
+
+00:00:53.531 --> 00:00:58.146
+or faster. That's the median, or p50: a typical visit.
+
+00:00:58.209 --> 00:01:00.962
+Now keep going until ninety-nine out of a hundred are behind
+
+00:01:00.972 --> 00:01:05.444
+you. That's p99. Almost three seconds, and suddenly you can see
+
+00:01:05.454 --> 00:01:06.679
+what Ines sees.
+
+00:01:06.859 --> 00:01:09.152
+These two numbers tell different stories.
+
+00:01:09.169 --> 00:01:12.642
+If the slow loads got twice as slow, the typical number
+
+00:01:12.652 --> 00:01:16.316
+wouldn't move at all. But p99 would double.
+
+00:01:16.495 --> 00:01:19.439
+Watch only the first one, and you'd never know.
+
+00:01:19.618 --> 00:01:22.237
+Two slow loads in a hundred sounds rare.
+
+00:01:22.416 --> 00:01:25.047
+But Ines opens the app fifty times a day.
+
+00:01:25.064 --> 00:01:27.043
+So on a normal day, she'll hit one.
+
+00:01:27.223 --> 00:01:30.503
+Your best customers are the ones who meet your worst moments.
+
+00:01:30.803 --> 00:01:34.106
+And even a good load feels slower than the dashboard says.
+
+00:01:34.228 --> 00:01:37.833
+The server measures its own work: forty milliseconds.
+
+00:01:37.897 --> 00:01:40.202
+Ines's clock starts when she taps.
+
+00:01:40.323 --> 00:01:42.199
+The request has to get there.
+
+00:01:42.262 --> 00:01:44.741
+It waits in line behind other requests.
+
+00:01:44.804 --> 00:01:46.622
+And the answer has to come back.
+
+00:01:46.801 --> 00:01:48.955
+Two hundred milliseconds in all.
+
+00:01:49.077 --> 00:01:51.207
+So measure it on her phone.
+
+00:01:51.507 --> 00:01:54.567
+So where do those three second loads come from?
+
+00:01:54.746 --> 00:01:57.040
+Any machine has an unlucky moment.
+
+00:01:57.103 --> 00:02:00.994
+A message gets lost, the program pauses to tidy its memory,
+
+00:02:01.004 --> 00:02:02.752
+or a big job is in front.
+
+00:02:03.082 --> 00:02:05.027
+On one machine, that's rare.
+
+00:02:05.207 --> 00:02:08.819
+But to draw one page, the app asks twenty smaller services,
+
+00:02:08.829 --> 00:02:12.051
+all at the same moment. Nineteen answer quickly.
+
+00:02:12.115 --> 00:02:15.047
+One doesn't, and the whole page waits for it.
+
+00:02:15.226 --> 00:02:18.437
+Say each service is slow just one time in a hundred.
+
+00:02:18.558 --> 00:02:20.736
+How often is the whole page slow?
+
+00:02:20.799 --> 00:02:21.908
+Take a guess.
+
+00:02:25.030 --> 00:02:27.637
+With one service, one page in a hundred.
+
+00:02:28.060 --> 00:02:30.488
+But with twenty, all twenty have to be quick,
+
+00:02:30.498 --> 00:02:33.024
+and eighteen pages in a hundred are slow.
+
+00:02:33.203 --> 00:02:36.944
+With a hundred services, it's most pages, even though every
+
+00:02:36.954 --> 00:02:38.783
+single service looks fine.
+
+00:02:39.113 --> 00:02:42.231
+Rare delays, multiplied, stop being rare.
+
+00:02:42.759 --> 00:02:46.654
+Real slowdowns often strike together, so measure your own.
+
+00:02:46.985 --> 00:02:51.798
+So wait for less. Ines came to see posts, names and photos.
+
+00:02:51.861 --> 00:02:54.247
+Once you have those three, draw the page.
+
+00:02:54.310 --> 00:02:56.383
+The rest can pop in when they arrive.
+
+00:02:56.447 --> 00:02:59.595
+The price is a page that fills in piece by piece,
+
+00:02:59.605 --> 00:03:02.653
+and now and then a gap that never does.
+
+00:03:02.953 --> 00:03:05.792
+Now Tess can write down a promise she can check.
+
+00:03:05.972 --> 00:03:09.275
+When someone opens the feed, measured on their phone,
+
+00:03:09.397 --> 00:03:12.677
+ninety-nine out of a hundred see posts within a second.
+
+00:03:13.007 --> 00:03:16.125
+Engineers call this a service level objective.
+
+00:03:16.304 --> 00:03:18.679
+Why not promise a hundred out of a hundred?
+
+00:03:18.800 --> 00:03:22.354
+Because the last few are down to bad phone signal and bad luck,
+
+00:03:22.364 --> 00:03:25.169
+and each one costs more to fix than the one before.
+
+00:03:25.348 --> 00:03:29.111
+There's one trap. If the server gives up on slow requests,
+
+00:03:29.121 --> 00:03:32.374
+the slow times disappear from the chart, and it looks better
+
+00:03:32.384 --> 00:03:35.501
+than ever. So an error counts as slow too.
+
+00:03:35.832 --> 00:03:37.429
+Nobody lives in the average.
+
+00:03:37.608 --> 00:03:39.688
+Look at what the unlucky ones get.
+
+00:03:39.698 --> 00:03:42.294
+Sooner or later, that's everyone.

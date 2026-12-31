@@ -1,0 +1,205 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.282
+Priya has four servers, and they're all getting full.
+
+00:00:03.345 --> 00:00:06.718
+So she plugs in a fifth. And everything gets slower.
+
+00:00:06.898 --> 00:00:10.406
+The servers are so busy copying data to each other that they
+
+00:00:10.416 --> 00:00:12.651
+can barely answer a single question.
+
+00:00:13.075 --> 00:00:16.482
+Why would one new machine make them move so much?
+
+00:00:16.782 --> 00:00:19.900
+Every truck has a hash, a number that never changes.
+
+00:00:20.079 --> 00:00:22.338
+Here are the numbers from zero to nineteen.
+
+00:00:22.459 --> 00:00:25.832
+To pick a server, her code divides by the number of servers,
+
+00:00:25.896 --> 00:00:27.702
+four, and takes the remainder.
+
+00:00:28.125 --> 00:00:31.928
+Nineteen divided by four leaves three, so nineteen lives on D.
+
+00:00:32.165 --> 00:00:33.901
+Now there are five servers.
+
+00:00:33.965 --> 00:00:36.305
+Nineteen divided by five leaves four.
+
+00:00:36.368 --> 00:00:39.597
+So it has to move to E. How many of these twenty numbers have
+
+00:00:39.607 --> 00:00:40.407
+to move?
+
+00:00:43.385 --> 00:00:45.563
+Let's see. Sixteen of them.
+
+00:00:45.626 --> 00:00:47.385
+Only four stay where they were.
+
+00:00:47.403 --> 00:00:50.125
+That's eighty percent of the data, moving at once,
+
+00:00:50.189 --> 00:00:53.330
+and most of it isn't even going to the new server.
+
+00:00:53.630 --> 00:00:55.761
+So don't tie the trucks to servers.
+
+00:00:55.940 --> 00:01:00.277
+Put a step in between. Make twenty boxes, and decide once,
+
+00:01:00.341 --> 00:01:03.331
+forever, which truck goes in which box.
+
+00:01:03.510 --> 00:01:05.838
+Then give five boxes to each server.
+
+00:01:05.902 --> 00:01:09.449
+When E arrives, it takes one whole box from everybody else.
+
+00:01:09.628 --> 00:01:11.430
+Now each server has four.
+
+00:01:11.440 --> 00:01:13.988
+Only four boxes out of twenty had to move.
+
+00:01:14.052 --> 00:01:17.873
+The rest never noticed. The cost is a small map that says which
+
+00:01:17.883 --> 00:01:21.774
+box is where. Every request needs it, so it's kept in a few
+
+00:01:21.784 --> 00:01:25.099
+safe copies, and everyone watches it for changes.
+
+00:01:25.163 --> 00:01:28.164
+And you have to choose the number of boxes early.
+
+00:01:28.228 --> 00:01:31.322
+With twenty, you can't use more than twenty servers.
+
+00:01:31.444 --> 00:01:35.026
+With a million tiny ones, the bookkeeping eats your time.
+
+00:01:35.263 --> 00:01:37.441
+Some databases do it another way.
+
+00:01:37.771 --> 00:01:41.674
+Each server owns slices of the hash range, and a new one takes
+
+00:01:41.684 --> 00:01:43.188
+a piece from its neighbours.
+
+00:01:43.611 --> 00:01:46.822
+Same idea: move only what you must.
+
+00:01:47.122 --> 00:01:49.132
+The trucks don't stop while a box moves.
+
+00:01:49.142 --> 00:01:52.290
+So D keeps taking writes, while E gets a copy,
+
+00:01:52.300 --> 00:01:54.605
+and then the changes that came in meanwhile.
+
+00:01:54.785 --> 00:01:56.939
+When E has caught up, the map changes.
+
+00:01:56.956 --> 00:01:59.813
+And if a truck still has the old map, it asks D,
+
+00:01:59.823 --> 00:02:03.242
+and D says "not mine any more, try E".
+
+00:02:03.480 --> 00:02:05.827
+Should a computer decide when to move boxes?
+
+00:02:05.837 --> 00:02:09.547
+Be careful. A server that's slow for a minute can look dead.
+
+00:02:09.668 --> 00:02:12.391
+Moving its boxes gives it even more work.
+
+00:02:12.722 --> 00:02:15.398
+So many teams let the software suggest a move,
+
+00:02:15.462 --> 00:02:17.325
+and a person says yes.
+
+00:02:17.625 --> 00:02:22.027
+One more problem. Omar, the dispatcher, wants every truck
+
+00:02:22.037 --> 00:02:23.831
+that's warmer than eight degrees.
+
+00:02:23.894 --> 00:02:25.897
+The data is split by truck.
+
+00:02:26.019 --> 00:02:27.732
+So which server does he ask?
+
+00:02:30.411 --> 00:02:34.105
+All of them. Each server can keep a list of its own warm
+
+00:02:34.115 --> 00:02:37.762
+trucks. That's easy to write, because the reading and the list
+
+00:02:37.772 --> 00:02:41.048
+are on the same machine. But Omar has to ask everyone,
+
+00:02:41.058 --> 00:02:42.736
+and wait for the slowest one.
+
+00:02:42.858 --> 00:02:44.431
+That's a local index.
+
+00:02:44.495 --> 00:02:47.654
+Or keep one list of warm trucks for the whole fleet,
+
+00:02:47.664 --> 00:02:49.303
+and put that list on one server.
+
+00:02:49.313 --> 00:02:52.686
+Now Omar asks once. The price moves to the writes.
+
+00:02:52.866 --> 00:02:56.861
+When truck 481 warms up, its reading is saved on D,
+
+00:02:56.871 --> 00:02:59.211
+and then the list has to change on B.
+
+00:02:59.274 --> 00:03:01.312
+Two servers for one write.
+
+00:03:01.375 --> 00:03:05.039
+And if B is a moment behind, Omar's list is missing a truck.
+
+00:03:05.102 --> 00:03:08.134
+So it's a trade. Many writes and few searches,
+
+00:03:08.144 --> 00:03:11.436
+keep it local. Many searches, go global.
+
+00:03:11.499 --> 00:03:14.984
+And if a warm truck is an emergency, don't search for it at
+
+00:03:14.994 --> 00:03:19.063
+all. Check each reading as it arrives, and ring an alarm.
+
+00:03:19.185 --> 00:03:22.309
+That's most of sharding. When it grows, move as little as you
+
+00:03:22.319 --> 00:03:26.773
+can. When you ask, ask as few servers as you can.

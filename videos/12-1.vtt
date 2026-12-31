@@ -1,0 +1,226 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.272
+Priya sells kettles online.
+
+00:00:02.393 --> 00:00:04.385
+On Monday, she gets four orders.
+
+00:00:04.402 --> 00:00:07.311
+Each customer should get an email, and a parcel.
+
+00:00:07.374 --> 00:00:09.006
+But here's what really happened.
+
+00:00:09.023 --> 00:00:11.815
+Two customers got an email and no parcel.
+
+00:00:11.879 --> 00:00:14.439
+Two got a parcel, and no email.
+
+00:00:14.503 --> 00:00:17.360
+No program crashed. So look at the pattern.
+
+00:00:17.370 --> 00:00:18.944
+What went wrong?
+
+00:00:21.744 --> 00:00:25.391
+The shop puts every order into a queue, and the warehouse takes
+
+00:00:25.401 --> 00:00:28.967
+them out. On Sunday, somebody plugged a new email app into the
+
+00:00:28.977 --> 00:00:29.889
+same queue.
+
+00:00:30.068 --> 00:00:32.965
+Now, a queue hands each message to one reader.
+
+00:00:33.145 --> 00:00:36.912
+Order one goes to email, and once email says "done",
+
+00:00:36.976 --> 00:00:40.674
+the queue deletes it. Order two goes to the warehouse.
+
+00:00:40.854 --> 00:00:44.459
+Three, email. Four, warehouse.
+
+00:00:44.697 --> 00:00:47.454
+The two apps split the orders between them.
+
+00:00:47.518 --> 00:00:49.985
+That's not a bug. It's perfect for sharing work.
+
+00:00:50.409 --> 00:00:52.760
+Say you have a pile of photos to resize.
+
+00:00:52.940 --> 00:00:54.931
+Each photo should go to one worker.
+
+00:00:55.053 --> 00:00:58.653
+If a worker dies before it says "done", the queue simply gives
+
+00:00:58.663 --> 00:01:00.214
+that photo to someone else.
+
+00:01:00.335 --> 00:01:03.123
+But Priya has two apps, and each of them needs to see every
+
+00:01:03.133 --> 00:01:04.115
+order.
+
+00:01:04.415 --> 00:01:06.511
+So she uses a log instead.
+
+00:01:06.934 --> 00:01:10.249
+New orders go on the end, and reading one doesn't remove it.
+
+00:01:10.429 --> 00:01:14.266
+Each app just keeps a bookmark: how far have I read?
+
+00:01:14.504 --> 00:01:18.422
+Both apps read all four orders, each at its own speed.
+
+00:01:18.544 --> 00:01:22.289
+Nothing goes missing. That bookmark is called an offset.
+
+00:01:22.352 --> 00:01:24.571
+Now the warehouse computer is down for an hour,
+
+00:01:24.581 --> 00:01:26.410
+and two more orders come in.
+
+00:01:26.648 --> 00:01:29.359
+When it's back, what does it need to know to catch up?
+
+00:01:31.981 --> 00:01:35.551
+One number. It had read up to four, so it starts at five.
+
+00:01:35.568 --> 00:01:38.337
+And next month, when Priya wants a sales report,
+
+00:01:38.517 --> 00:01:42.285
+the report app starts at order one and reads the whole history.
+
+00:01:42.522 --> 00:01:44.270
+Nobody else even notices.
+
+00:01:44.287 --> 00:01:47.474
+There is a price. The log takes disk space,
+
+00:01:47.491 --> 00:01:50.023
+so most logs delete old entries after, say,
+
+00:01:50.033 --> 00:01:52.385
+a week. And watch a slow reader.
+
+00:01:52.448 --> 00:01:54.714
+If eight hundred orders arrive each second,
+
+00:01:54.724 --> 00:01:58.011
+and it handles six hundred, then after one minute it's twelve
+
+00:01:58.021 --> 00:02:01.262
+thousand behind. If it never catches up, it will lose the
+
+00:02:01.272 --> 00:02:02.218
+oldest ones.
+
+00:02:02.282 --> 00:02:05.028
+And if one log gets too busy, you split it,
+
+00:02:05.091 --> 00:02:07.872
+with everything about one product in the same part.
+
+00:02:08.110 --> 00:02:10.694
+Inside each part, the order is kept.
+
+00:02:10.815 --> 00:02:13.805
+Between parts, there's no promise about which came first.
+
+00:02:14.228 --> 00:02:16.081
+Usually, you don't care.
+
+00:02:16.381 --> 00:02:18.280
+On Tuesday, there's a new puzzle.
+
+00:02:18.343 --> 00:02:21.027
+The product page says thirty five dollars.
+
+00:02:21.037 --> 00:02:23.040
+The search page says thirty.
+
+00:02:23.103 --> 00:02:25.369
+And an hour later, they still don't agree.
+
+00:02:25.379 --> 00:02:28.787
+Here is why. Priya sets the price to thirty.
+
+00:02:28.804 --> 00:02:31.794
+At the same moment, Tom sets it to thirty five.
+
+00:02:31.857 --> 00:02:34.355
+The app writes each change to the database,
+
+00:02:34.365 --> 00:02:38.082
+and then to search. At the database, Priya's arrives first,
+
+00:02:38.092 --> 00:02:41.379
+then Tom's. At search, Priya's message is slow,
+
+00:02:41.389 --> 00:02:45.552
+so Tom's arrives first. Same two changes, different order.
+
+00:02:45.569 --> 00:02:48.775
+And nothing will ever fix it, because each side thinks it's
+
+00:02:48.785 --> 00:02:49.976
+finished.
+
+00:02:50.276 --> 00:02:52.593
+The fix is to write to one place only.
+
+00:02:52.714 --> 00:02:55.379
+The database already keeps a list of every change,
+
+00:02:55.442 --> 00:02:56.993
+in the order it saved them.
+
+00:02:57.114 --> 00:02:58.839
+So let the others read that list.
+
+00:02:58.960 --> 00:03:01.416
+Thirty first. Then thirty five.
+
+00:03:01.596 --> 00:03:04.272
+Everyone sees the same changes in the same order,
+
+00:03:04.290 --> 00:03:07.976
+so they end up the same. That's called change data capture.
+
+00:03:07.993 --> 00:03:11.768
+It has a price too. Search is always a moment behind the
+
+00:03:11.778 --> 00:03:16.463
+database. But it's late, not wrong, and late fixes itself.
+
+00:03:16.642 --> 00:03:19.783
+What about a brand new copy, for product suggestions?
+
+00:03:19.963 --> 00:03:23.018
+Take a full copy of the database, and note the last change it
+
+00:03:23.028 --> 00:03:25.193
+contains. Here, change two.
+
+00:03:25.431 --> 00:03:29.032
+Meanwhile more changes come in, so the new copy reads on from
+
+00:03:29.042 --> 00:03:30.139
+change three.
+
+00:03:30.377 --> 00:03:33.773
+So when two copies disagree, look for the second write.
+
+00:03:33.895 --> 00:03:36.955
+Write it once, and let everything else follow.

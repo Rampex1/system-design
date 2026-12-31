@@ -24,138 +24,235 @@
     { n: 13, part: 3, accent: 'c6', title: 'A Philosophy of Streaming Systems', blurb: 'Unbundling the database: composing storage, indexes and caches from event streams.', tags: ['Unbundling', 'Idempotence', 'End-to-end'] },
     { n: 14, part: 3, accent: 'c5', title: 'Doing the Right Thing', blurb: 'The human side of data: feedback loops, bias, privacy and data minimization.', tags: ['Ethics', 'Privacy', 'Feedback loops'] },
   ];
-  // Each video marker is [start in seconds, title, optional figure number within this chapter].
+  // Two videos per chapter, written by `node video/cli.js publish`. A marker is [start in seconds, title, optional figure number].
   A.LESSONS = {
-    1: { duration: 497, markers: [
-      [0, "The lunch rush"],
-      [38.83, "Two questions about an order", 1],
-      [127.55, "A separate place for analytics", 2],
-      [223.99, "Which copy wins?", 3],
-      [294.4, "Who runs the database?"],
-      [361.22, "One machine or a cluster?", 4],
-      [426.29, "Choose a design"],
-    ] },
-    2: { duration: 489, markers: [
-      [0, "The launch that looked fine"],
-      [47.93, "Measuring the right delay", 1],
-      [150.34, "Why one slow call matters", 2],
-      [222.7, "The expensive celebrity", 3],
-      [340.05, "Queues and capacity", 4],
-      [388.44, "Reliability and operations"],
-      [465.04, "Your launch decision"],
-    ] },
-    3: { duration: 496, markers: [
-      [0, "The playlist that grew up"],
-      [45.35, "Tables, documents and relationships", 1],
-      [138.78, "What should we copy?", 2],
-      [232.0, "Follow the collaborations", 3],
-      [323.6, "Tell the database what you want", 4],
-      [373.54, "Analytics and read models"],
-      [446.73, "Design review"],
-    ] },
-    4: { duration: 496, markers: [
-      [0, "A database from a text file"],
-      [20.87, "The log and its index", 1],
-      [118.26, "Sorted files and compaction", 2],
-      [235.85, "Pages and B-trees", 3],
-      [327.91, "An index for a real query"],
-      [374.45, "A warehouse full of sales", 4],
-      [447.8, "Choosing a search structure"],
-    ] },
-    5: { duration: 495, markers: [
-      [0, "The van that lost its instructions"],
-      [43.98, "What travels over the wire?", 1],
-      [184.59, "Compatibility goes both ways", 2],
-      [252.44, "The destructive round trip", 3],
-      [350.41, "Three ways data outlives code"],
-      [446.1, "Build a compatibility test"],
-    ] },
-    6: { duration: 505, markers: [
-      [0, "The missing booking"],
-      [38.52, "Who can confirm a sale?", 1],
-      [102.05, "The log and the snapshot"],
-      [145.44, "The failure window"],
-      [256.93, "Why a receipt can disappear", 2],
-      [322.46, "Writing from two places", 3],
-      [391.9, "Reading without a leader", 4],
-      [459.09, "Design review"],
-    ] },
-    7: { duration: 496, markers: [
-      [0, "The overloaded server"],
-      [49.83, "Copies and partitions"],
-      [101.34, "Choose a shard key", 1],
-      [194.83, "When one tenant dominates"],
-      [246.3, "Moving data safely", 2],
-      [349.42, "Request routing"],
-      [400.19, "Search by another field", 3],
-      [471.11, "Diagnose the original page"],
-    ] },
-    8: { duration: 496, markers: [
-      [0, "The missing night shift"],
-      [45.94, "What a transaction promises", 1],
-      [141.98, "When valid changes collide", 2],
-      [214.26, "A stable view of the calendar", 3],
-      [287.91, "The write skew mystery"],
-      [338.58, "Waiting or retrying", 4],
-      [421.13, "Across two databases"],
-      [470.16, "Prove the fix"],
-    ] },
-    9: { duration: 492, markers: [
-      [0, "The printer that printed twice"],
-      [41.57, "A missing reply", 1],
-      [141.14, "Pick a deadline", 2],
-      [240.32, "Two clocks for two jobs", 3],
-      [312.82, "A paused process comes back", 4],
-      [388.35, "What failures are we modeling?"],
-      [440.74, "Test the bad schedule"],
-    ] },
-    10: { duration: 497, markers: [
-      [0, "Two people claim the same name"],
-      [40.83, "Linearizability and a conditional write", 1],
-      [132.05, "Identifiers have different jobs"],
-      [180.06, "Ordering with logical clocks", 2],
-      [270.52, "Consensus with Raft", 3],
-      [379.81, "Partitions force a choice", 4],
-      [450.27, "Keep coordination small"],
-    ] },
-    11: { duration: 497, markers: [
-      [0, "The Monday morning report"],
-      [43.55, "Composable pipelines", 1],
-      [133.64, "Freeze the inputs"],
-      [181.05, "Map, shuffle, reduce", 2],
-      [279.49, "Two ways to join", 3],
-      [344.59, "Read the execution plan"],
-      [393.54, "Recovering a failed run", 4],
-      [445.71, "Publish and verify"],
-    ] },
-    12: { duration: 497, markers: [
-      [0, "Where did the bus go?"],
-      [46.34, "A queue or a log?", 1],
-      [160.13, "Change data capture", 2],
-      [224.57, "Event sourcing", 3],
-      [295.92, "Windows and late events", 4],
-      [384.79, "Joining moving data"],
-      [428.43, "Recover without double counting"],
-    ] },
-    13: { duration: 496, markers: [
-      [0, "The library that lent one book twice"],
-      [44.04, "Unbundling the database", 1],
-      [138.58, "Rebuild a view while serving readers"],
-      [206.39, "Exactly once, end to end", 2],
-      [304.35, "Constraints through a log", 3],
-      [423.39, "Show users what has happened"],
-      [444.81, "Trust, then verify"],
-    ] },
-    14: { duration: 497, markers: [
-      [0, "The class nobody signed up for"],
-      [45.99, "Feedback loops", 1],
-      [121.85, "Measure the decision you care about"],
-      [190.82, "Predictions and accountability"],
-      [262.82, "Removing names is not enough", 2],
-      [334.43, "Privacy depends on context"],
-      [401.3, "Collect less and delete deliberately", 3],
-      [449.85, "A decision you can revisit"],
-    ] },
+    1: [
+      { title: "How a report froze the lunch line", duration: 215, markers: [
+        [0, "Stuck at the till"],
+        [20.6, "One row, or every row", 1],
+        [85.8, "A copy just for questions", 2],
+        [143.1, "Turn the table sideways"],
+        [182.3, "Fifteen minutes behind"],
+      ] },
+      { title: "Which copy do you trust?", duration: 215, markers: [
+        [0, "Two prices for one sandwich"],
+        [12.5, "One source, many copies", 3],
+        [64, "What can't you rebuild?"],
+        [114.5, "One big machine, or many?", 4],
+        [188.1, "Who gets the call at 3 a.m.?"],
+      ] },
+    ],
+    2: [
+      { title: "Fast on average, slow for Ines", duration: 223, markers: [
+        [0, "Two true stories"],
+        [18.5, "Line up every wait", 1],
+        [90.6, "Start the clock at her thumb"],
+        [111.3, "Twenty chances to be slow", 2],
+        [182.7, "Make it a promise"],
+      ] },
+      { title: "The post that broke the feed", duration: 224, markers: [
+        [0, "Eight minutes late"],
+        [17.1, "Gather later, or deliver now", 3],
+        [82.5, "Treat Luna differently"],
+        [124.2, "Too busy at 95 percent", 4],
+        [188.1, "When a worker dies"],
+      ] },
+    ],
+    3: [
+      { title: "Eight million copies of one name", duration: 209, markers: [
+        [0, "Half the app is wrong"],
+        [17.8, "Three shapes for one playlist", 1],
+        [88.5, "Change it once", 2],
+        [156.8, "Should this copy change?"],
+        [187, "Which shape fits?"],
+      ] },
+      { title: "Say what you want, not how", duration: 210, markers: [
+        [0, "Who should Ari meet?"],
+        [50.3, "When you can't count the steps", 3],
+        [95.1, "Two ways to ask", 4],
+        [166.9, "Keep the plays, not the total"],
+      ] },
+    ],
+    4: [
+      { title: "Why one price took six seconds", duration: 213, markers: [
+        [0, "Six seconds for one price"],
+        [13.3, "Just add a line at the end", 1],
+        [53, "Write down where it is"],
+        [82.2, "Clear out the old prices"],
+        [98, "Keep it in order", 2],
+        [158.5, "Several files, one answer"],
+      ] },
+      { title: "Finding one price, adding up a year", duration: 227, markers: [
+        [0, "Two questions, one database"],
+        [15.4, "Follow the signposts", 3],
+        [70.9, "When a page is full"],
+        [126.7, "Adding up a year", 4],
+        [187.3, "Squeeze the column"],
+        [203.5, "Keep both"],
+      ] },
+    ],
+    5: [
+      { title: "The gate code that lost a zero", duration: 220, markers: [
+        [0, "The gate won't open"],
+        [15.5, "From objects to bytes", 1],
+        [56, "Half of it is labels"],
+        [127.3, "Adding a field safely", 2],
+        [163, "Never reuse a number"],
+      ] },
+      { title: "The gate code that vanished", duration: 215, markers: [
+        [0, "Who deleted it?"],
+        [16.8, "Old and new, side by side", 3],
+        [40.1, "The round trip"],
+        [71.5, "Two ways to stop it"],
+        [98.7, "Read first, write later"],
+        [116.3, "Data outlives code"],
+      ] },
+    ],
+    6: [
+      { title: "How one seat gets sold twice", duration: 185, markers: [
+        [0, "One seat, two tickets"],
+        [10.7, "A leader and a follower", 1],
+        [27.5, "The missing 20 milliseconds"],
+        [67.5, "Wait for the copy"],
+        [106.7, "Adding a copy without stopping"],
+        [130.1, "Choosing the next leader"],
+      ] },
+      { title: "When copies disagree", duration: 201, markers: [
+        [0, "My booking disappeared", 2],
+        [64.4, "Two leaders", 3],
+        [108.7, "No leader at all", 4],
+        [175.8, "Which one should you pick?"],
+      ] },
+    ],
+    7: [
+      { title: "Four servers, one doing all the work", duration: 211, markers: [
+        [0, "Why is only one server busy?"],
+        [11.1, "One server is not enough", 1],
+        [49.8, "Splitting by date"],
+        [99.4, "Scramble the key"],
+        [144, "One customer is half the fleet"],
+      ] },
+      { title: "Adding a fifth server without moving everything", duration: 207, markers: [
+        [0, "The upgrade that made it worse"],
+        [16.5, "Why the simple rule breaks", 2],
+        [53.4, "Many small boxes"],
+        [106.9, "Moving a box while trucks keep writing"],
+        [137.4, "Find me every warm truck", 3],
+      ] },
+    ],
+    8: [
+      { title: "The hundred dollars that vanished", duration: 234, markers: [
+        [0, "A transfer, interrupted"],
+        [19.6, "All or nothing", 1],
+        [92.6, "Two people at once", 2],
+        [117.9, "The missing deposit"],
+        [159.2, "Half before, half after"],
+        [185, "How much safety do you want?"],
+      ] },
+      { title: "The pool with no lifeguard", duration: 226, markers: [
+        [0, "Everybody checked"],
+        [26.9, "Old versions stay around", 3],
+        [77.6, "Two true pictures, one empty pool"],
+        [119.7, "Wait, or try again", 4],
+        [193.2, "Nothing there to lock"],
+      ] },
+    ],
+    9: [
+      { title: "The pizza that came twice", duration: 213, markers: [
+        [0, "Something went wrong"],
+        [18, "Four ways to hear nothing", 1],
+        [78.8, "Make it safe to ask twice"],
+        [125.1, "How long should you wait?", 2],
+      ] },
+      { title: "The price that changed back", duration: 228, markers: [
+        [0, "A fix that disappeared"],
+        [17.3, "Two clocks, two stories", 3],
+        [116.5, "One writer at a time"],
+        [136.8, "The worker that froze", 4],
+      ] },
+    ],
+    10: [
+      { title: "Sold, and not sold", duration: 213, markers: [
+        [0, "Two phones, two answers"],
+        [32, "Pretend there is only one copy", 1],
+        [87.6, "What it costs"],
+        [109.6, "Order without clocks", 2],
+      ] },
+      { title: "Two winners, one guitar", duration: 219, markers: [
+        [0, "Two winners"],
+        [20.7, "Let the majority decide", 3],
+        [119.7, "When the cable breaks", 4],
+        [188.7, "Don't build it yourself"],
+      ] },
+    ],
+    11: [
+      { title: "Counting everyone once", duration: 207, markers: [
+        [0, "Four thousand extra visitors"],
+        [22.7, "Five small tools", 1],
+        [80.4, "A hundred machines"],
+        [127.3, "Map, shuffle, reduce", 2],
+        [166.5, "One key gets too popular"],
+      ] },
+      { title: "The machine that died at 3 a.m.", duration: 215, markers: [
+        [0, "Do you start over?"],
+        [15.4, "What is hall 72?"],
+        [29.3, "Move the small one", 3],
+        [73.6, "When both sides are big"],
+        [120.8, "Run it again", 4],
+        [180.8, "Why repeating is safe"],
+      ] },
+    ],
+    12: [
+      { title: "Half the orders went missing", duration: 218, markers: [
+        [0, "Paid, but never shipped"],
+        [21.5, "A queue or a log", 1],
+        [64.2, "Keep the list, move the bookmark"],
+        [136.1, "Two prices for one kettle", 2],
+        [170, "One list of changes"],
+      ] },
+      { title: "The bus that wasn't there", duration: 217, markers: [
+        [0, "Trip 64 changed its mind"],
+        [25.4, "Keep what happened", 3],
+        [93.4, "Two clocks", 4],
+        [139, "Other ways to cut time"],
+        [156.4, "How long do you wait?"],
+        [188.5, "If the counter crashes"],
+      ] },
+    ],
+    13: [
+      { title: "The book that was already gone", duration: 210, markers: [
+        [0, "A walk in the rain"],
+        [14, "What one database does for you"],
+        [48.1, "Unbundling the database", 1],
+        [115.2, "A new view, without stopping"],
+        [153.1, "Late or wrong?"],
+        [188.4, "All the way to the phone"],
+      ] },
+      { title: "One tap, two charges", duration: 210, markers: [
+        [0, "The tunnel"],
+        [21.7, "Give the tap a number", 2],
+        [95.9, "One name, two people", 3],
+        [120.2, "Make them stand in line"],
+        [154.3, "One tap, two lists"],
+        [179.2, "The price, and a safety net"],
+      ] },
+    ],
+    14: [
+      { title: "Why Northside looked dirty", duration: 221, markers: [
+        [0, "The dirtiest kitchens in town"],
+        [17.8, "Where the visits went", 1],
+        [91.2, "Accurate, and still wrong"],
+        [123, "Amara gets a letter"],
+        [178.2, "Breaking the loop"],
+      ] },
+      { title: "The list with no names", duration: 203, markers: [
+        [0, "By dinner, somebody knew"],
+        [19.9, "Six hundred down to one", 2],
+        [81.4, "Numbers instead of names"],
+        [110.8, "The day it leaks", 3],
+        [142.4, "What do you really need?"],
+      ] },
+    ],
   };
   A.pad = (n) => String(n).padStart(2, '0');
   A.href = (n, fromChapter) => (fromChapter ? '' : 'ch/') + A.pad(n) + '.html';
@@ -267,55 +364,69 @@
   }
 
   function lessons(ch, sections) {
-    const { duration, markers } = A.LESSONS[ch.n];
+    const parts = A.LESSONS[ch.n];
     const time = (s) => Math.floor(s / 60) + ':' + A.pad(Math.floor(s % 60));
-    const base = '../videos/' + A.pad(ch.n);
     const player = A.h('dialog', { class: 'lesson', 'aria-labelledby': 'lesson-title' }, document.body);
     const head = A.h('div', { class: 'lesson-bar' }, player);
-    const title = A.h('strong', { id: 'lesson-title', text: A.pad(ch.n) + ' · ' + ch.title }, head);
+    const title = A.h('strong', { id: 'lesson-title' }, head);
     A.button(head, 'Close', () => player.close());
     const body = A.h('div', { class: 'lesson-body' }, player);
     const video = A.h('video', { controls: true, playsinline: true, 'aria-labelledby': title.id }, body);
     const error = A.h('p', { role: 'alert', hidden: true, text: 'Video unavailable. Check your connection and try again.' }, player);
     const outline = A.h('nav', { class: 'lesson-outline', 'aria-label': 'Video sections' }, body);
+    let current = null;
 
-    function play(start) {
-      if (!player.open) {
+    function play(part, start) {
+      if (!player.open) player.showModal();
+      if (current !== part) {
+        const captions = video.textTracks[0]?.mode; // keep the viewer's choice in the second video
+        const base = `../videos/${A.pad(ch.n)}-${parts.indexOf(part) + 1}`;
+        current = part;
         error.hidden = true;
-        A.h('track', { kind: 'captions', srclang: 'en', label: 'English', src: base + '.vtt' }, video);
+        title.textContent = part.title;
+        A.clear(video);
+        const track = A.h('track', { kind: 'captions', srclang: 'en', label: 'English', src: base + '.vtt' }, video);
+        if (captions) track.track.mode = captions;
         video.src = base + '.mp4';
-        player.showModal();
       }
       video.currentTime = start;
       video.play().catch(() => {}); // Native controls remain available if playback requires a tap.
     }
-    const chapter = A.button(null, 'Watch chapter · ' + time(duration), () => play(0), true);
-    chapter.classList.add('watch');
-    document.querySelector('.chips').before(chapter);
-    const links = markers.map(([start, label, number]) => {
-      const jump = () => play(start);
-      const link = A.h('button', { type: 'button', onclick: jump }, outline);
-      A.h('span', { text: time(start) }, link);
-      link.append(label);
-      if (number) {
+    const hero = A.h('div', { class: 'watch-list' });
+    document.querySelector('.chips').before(hero);
+    const links = [];
+    for (const part of parts) {
+      A.button(hero, part.title + ' · ' + time(part.duration), () => play(part, 0), true).classList.add('watch');
+      A.h('strong', { text: part.title }, outline);
+      for (const [start, label, number] of part.markers) {
+        const jump = () => play(part, start);
+        const link = A.h('button', { type: 'button', onclick: jump }, outline);
+        A.h('span', { text: time(start) }, link);
+        link.append(label);
+        links.push({ part, start, link });
+        if (!number) continue;
         const section = sections[number - 1];
         const button = A.button(null, 'Watch at ' + time(start), jump);
         button.classList.add('watch');
         button.setAttribute('aria-label', button.textContent + ' · ' + section.querySelector('h2').textContent);
         section.querySelector('.idx').after(button);
       }
-      return link;
-    });
+    }
     video.ontimeupdate = () => {
       if (!player.open) return;
-      const active = links[markers.findLastIndex(([start]) => start <= video.currentTime)];
-      if (active.hasAttribute('aria-current')) return;
+      const { link } = links.findLast((l) => l.part === current && l.start <= video.currentTime);
+      if (link.hasAttribute('aria-current')) return;
       outline.querySelector('[aria-current]')?.removeAttribute('aria-current');
-      active.setAttribute('aria-current', 'time');
-      active.scrollIntoView({ block: 'nearest' });
+      link.setAttribute('aria-current', 'time');
+      link.scrollIntoView({ block: 'nearest' });
+    };
+    video.onended = () => {
+      const next = parts[parts.indexOf(current) + 1];
+      if (next) play(next, 0);
     };
     video.onerror = () => { error.hidden = false; };
     player.onclose = () => {
+      current = null;
       video.pause();
       video.removeAttribute('src');
       A.clear(video);

@@ -1,0 +1,211 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.770
+Ari is a singer, and she wants someone new to write songs with.
+
+00:00:03.891 --> 00:00:07.236
+Not a total stranger. Someone who has worked with somebody she
+
+00:00:07.246 --> 00:00:08.263
+already knows.
+
+00:00:08.500 --> 00:00:10.422
+Here's who has recorded together.
+
+00:00:10.439 --> 00:00:12.489
+A line means they made a song.
+
+00:00:12.610 --> 00:00:13.882
+Who should she meet?
+
+00:00:16.945 --> 00:00:19.111
+One step takes you to Sol and Kai.
+
+00:00:19.128 --> 00:00:22.536
+She knows them. Two steps, and you find Jo and Mei.
+
+00:00:22.867 --> 00:00:25.724
+You get to Jo twice, through Sol and through Kai,
+
+00:00:25.734 --> 00:00:27.807
+but you only suggest her once.
+
+00:00:27.870 --> 00:00:31.301
+A graph database lets you ask for that almost by drawing it.
+
+00:00:31.724 --> 00:00:35.516
+Start at Ari. Take exactly two steps to someone new.
+
+00:00:35.695 --> 00:00:37.872
+Skip anyone she already knows.
+
+00:00:37.936 --> 00:00:42.098
+And list each name once. You could do this with tables as well.
+
+00:00:42.429 --> 00:00:46.661
+Each step is one more join, so two steps means two joins.
+
+00:00:46.725 --> 00:00:50.272
+That works, as long as you know how many steps there are.
+
+00:00:50.572 --> 00:00:53.028
+Now she wants someone who lives in Canada.
+
+00:00:53.358 --> 00:00:55.721
+Easy? It depends on what people typed.
+
+00:00:55.901 --> 00:00:59.304
+Jo put Toronto, which is inside Ontario, which is inside
+
+00:00:59.314 --> 00:01:01.666
+Canada. Mei just put Canada.
+
+00:01:01.729 --> 00:01:03.500
+And Kai lives in Paris.
+
+00:01:03.563 --> 00:01:05.590
+So how many steps away is Canada?
+
+00:01:05.711 --> 00:01:07.354
+You can't say in advance.
+
+00:01:07.418 --> 00:01:10.972
+The database starts at Canada and walks the arrows backwards,
+
+00:01:10.982 --> 00:01:14.262
+one step at a time, until there is nowhere left to go.
+
+00:01:14.442 --> 00:01:16.619
+It finds Mei, and then Jo.
+
+00:01:16.741 --> 00:01:18.651
+It never even looks at Paris.
+
+00:01:18.772 --> 00:01:21.716
+In the query, all of that is one star.
+
+00:01:21.733 --> 00:01:25.403
+It means follow the inside arrows, as many as there are,
+
+00:01:25.413 --> 00:01:29.687
+even none. Ordinary SQL can do this too, with something called
+
+00:01:29.697 --> 00:01:33.321
+a recursive query. It just takes a lot more code to say the
+
+00:01:33.331 --> 00:01:35.079
+same thing.
+
+00:01:35.379 --> 00:01:38.446
+Next, the front page needs every song with over a million
+
+00:01:38.456 --> 00:01:40.586
+plays. You could write a loop.
+
+00:01:40.650 --> 00:01:43.988
+Start at the top. Look at every song, one after another.
+
+00:01:44.110 --> 00:01:45.857
+You've spelled out how to do it.
+
+00:01:45.921 --> 00:01:49.015
+Or you could write this. It only says what you want.
+
+00:01:49.079 --> 00:01:51.279
+How to get it is up to the database.
+
+00:01:51.459 --> 00:01:53.724
+That kind of language is called declarative.
+
+00:01:53.734 --> 00:01:55.168
+So why does that matter?
+
+00:01:55.836 --> 00:01:59.169
+Watch. Without any help, the database does the same as the
+
+00:01:59.179 --> 00:02:01.240
+loop, and checks every row.
+
+00:02:01.257 --> 00:02:03.806
+In a real app, that's a million songs.
+
+00:02:03.870 --> 00:02:08.253
+Then someone adds an index: a second list, sorted by plays.
+
+00:02:08.490 --> 00:02:11.569
+Now it reads from the top, and stops at the first song that's
+
+00:02:11.579 --> 00:02:16.160
+too small. Nobody touched your query, and it got much faster.
+
+00:02:16.223 --> 00:02:18.651
+The loop is still plodding through a million songs,
+
+00:02:18.661 --> 00:02:20.571
+because that's what you told it to do.
+
+00:02:21.099 --> 00:02:24.549
+Now a harder one. What if you asked for songs with over five
+
+00:02:24.559 --> 00:02:27.375
+hundred plays, and nearly all of them matched?
+
+00:02:27.438 --> 00:02:29.233
+Would the index still help?
+
+00:02:32.761 --> 00:02:36.048
+Not really. For each entry, it would have to jump back to the
+
+00:02:36.058 --> 00:02:38.583
+main table, all over the place.
+
+00:02:39.007 --> 00:02:40.692
+Reading straight through is quicker.
+
+00:02:40.702 --> 00:02:44.203
+So the database estimates both, and picks the cheaper one.
+
+00:02:44.324 --> 00:02:46.850
+That's a decision you never have to make.
+
+00:02:47.150 --> 00:02:50.860
+Last question. How did North do in Toronto last week?
+
+00:02:50.981 --> 00:02:53.832
+For that, keep one row for every play.
+
+00:02:53.849 --> 00:02:58.483
+Each row points to a song, a city, a day and a listener.
+
+00:02:58.493 --> 00:03:01.169
+It's called a star schema, because of the shape.
+
+00:03:01.407 --> 00:03:03.730
+Now pick out the rows for North, in Toronto,
+
+00:03:03.740 --> 00:03:05.407
+last week, and count them.
+
+00:03:05.470 --> 00:03:08.344
+And why keep every play, not just a total?
+
+00:03:08.524 --> 00:03:11.467
+Because this month a play means pressing the button.
+
+00:03:11.647 --> 00:03:14.516
+Next month, the record label says it only counts after thirty
+
+00:03:14.526 --> 00:03:18.050
+seconds. If you kept the plays, you just count again.
+
+00:03:18.230 --> 00:03:21.139
+If you only kept the total, you're stuck.
+
+00:03:21.260 --> 00:03:23.774
+So say what you want, not how to get it.
+
+00:03:23.838 --> 00:03:26.869
+And before you choose a database, write down the questions
+
+00:03:26.879 --> 00:03:28.906
+you'll need to ask it.

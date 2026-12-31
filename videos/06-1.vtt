@@ -1,0 +1,184 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.643
+Maya has a ticket for seat 12A.
+
+00:00:02.707 --> 00:00:05.766
+So does Leo. Same flight, same seat.
+
+00:00:05.783 --> 00:00:08.490
+And the booking app checks that a seat is free before it sells
+
+00:00:08.500 --> 00:00:10.677
+it. So how did this happen?
+
+00:00:10.977 --> 00:00:12.708
+Let's look behind the app.
+
+00:00:12.718 --> 00:00:16.289
+Every sale gets saved in a database, as a numbered entry.
+
+00:00:16.352 --> 00:00:19.319
+But if this machine dies, every booking dies with it.
+
+00:00:19.383 --> 00:00:22.395
+So we keep a second copy, on another machine.
+
+00:00:22.517 --> 00:00:24.845
+The one taking bookings is called the leader.
+
+00:00:25.025 --> 00:00:27.481
+The one copying it is the follower.
+
+00:00:27.781 --> 00:00:30.132
+Now watch Maya's booking in slow motion.
+
+00:00:30.196 --> 00:00:34.405
+Her request reaches the leader, which saves it as entry 107.
+
+00:00:34.584 --> 00:00:37.307
+Five milliseconds in, Maya gets her ticket.
+
+00:00:37.429 --> 00:00:39.688
+But the copy is still waiting to be sent.
+
+00:00:39.809 --> 00:00:42.230
+Then, at twenty milliseconds, the leader dies.
+
+00:00:42.294 --> 00:00:45.353
+Pause here for a second. What does the follower know?
+
+00:00:47.917 --> 00:00:52.497
+Entry 105. Entry 106. And nothing about Maya.
+
+00:00:52.514 --> 00:00:54.738
+So the follower takes over as the new leader.
+
+00:00:55.161 --> 00:00:57.989
+Leo taps book. Is 12A free?
+
+00:00:58.006 --> 00:01:00.155
+As far as this machine can tell, yes.
+
+00:01:00.165 --> 00:01:02.192
+And that's how you sell one seat twice.
+
+00:01:02.313 --> 00:01:04.857
+The leader said yes before anyone else had a copy.
+
+00:01:04.867 --> 00:01:07.498
+That's called asynchronous replication.
+
+00:01:07.798 --> 00:01:11.543
+So let's fix it. We change one thing: the order.
+
+00:01:11.606 --> 00:01:14.591
+The leader saves the booking, sends the copy,
+
+00:01:14.601 --> 00:01:17.231
+and waits until the follower says "got it".
+
+00:01:17.411 --> 00:01:19.379
+Only then does Maya get her ticket.
+
+00:01:19.803 --> 00:01:23.090
+Now if the leader dies, her booking is already in a second
+
+00:01:23.100 --> 00:01:25.707
+place. That's synchronous replication.
+
+00:01:25.828 --> 00:01:28.686
+But there's a price. If the follower is slow,
+
+00:01:28.696 --> 00:01:31.756
+or offline, Maya stares at a spinner.
+
+00:01:31.819 --> 00:01:35.808
+With one follower, one broken machine can stop every sale.
+
+00:01:35.987 --> 00:01:37.677
+So most teams compromise.
+
+00:01:37.856 --> 00:01:40.428
+Keep two followers, and wait for just one of them.
+
+00:01:40.759 --> 00:01:43.586
+Every sale is on two machines before anyone gets a ticket,
+
+00:01:43.603 --> 00:01:46.640
+and one slow copy can't hold everybody up.
+
+00:01:46.940 --> 00:01:48.781
+Where does a new copy come from?
+
+00:01:48.902 --> 00:01:51.335
+You can't stop selling tickets while you make one.
+
+00:01:51.456 --> 00:01:54.836
+So first, take a snapshot: a picture of the whole database at
+
+00:01:54.846 --> 00:01:56.450
+one moment. And write down
+
+00:01:56.460 --> 00:01:58.277
+the last entry it contains.
+
+00:01:58.399 --> 00:02:02.794
+Here, that's 107. Meanwhile, new sales keep arriving.
+
+00:02:02.857 --> 00:02:07.391
+So the new copy asks for everything after 107, and catches up.
+
+00:02:07.513 --> 00:02:10.038
+That numbered log is what makes it work.
+
+00:02:10.338 --> 00:02:13.498
+Now, back to that crash. How does anyone know the leader is
+
+00:02:13.508 --> 00:02:16.237
+dead? The others keep asking if it's there.
+
+00:02:16.247 --> 00:02:19.314
+If it stays quiet for, say, thirty seconds,
+
+00:02:19.324 --> 00:02:22.964
+they give up on it. Wait too long, and nobody can book.
+
+00:02:23.028 --> 00:02:26.621
+Too short, and a slow leader gets replaced for no reason.
+
+00:02:27.149 --> 00:02:30.367
+Next trap. B has entry 107.
+
+00:02:30.377 --> 00:02:33.947
+C is still on 106. Which one do you promote?
+
+00:02:36.778 --> 00:02:40.569
+B. If you pick C, you lose Maya's booking all over again.
+
+00:02:40.632 --> 00:02:43.529
+So always promote the most up to date copy.
+
+00:02:43.592 --> 00:02:46.636
+And what if the old leader wakes up, and still thinks it's in
+
+00:02:46.646 --> 00:02:49.817
+charge? You have to lock it out before the new one starts
+
+00:02:49.827 --> 00:02:53.195
+selling. Otherwise you have two leaders, and two tickets for
+
+00:02:53.205 --> 00:02:54.047
+one seat.
+
+00:02:54.285 --> 00:02:56.775
+So replication comes down to one question.
+
+00:02:57.013 --> 00:02:58.912
+When is it okay to say yes?
+
+00:02:58.975 --> 00:03:00.700
+Say it early, and you're fast.
+
+00:03:00.879 --> 00:03:03.928
+Say it after the copy, and you're safe.

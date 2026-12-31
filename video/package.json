@@ -1,0 +1,1 @@
+{"name":"atlas-video","private":true,"description":"Generates the chapter videos. Not used by the website itself.","dependencies":{"@fontsource/jetbrains-mono":"^6.0.2","@fontsource/patrick-hand":"^6.0.2","@fontsource/permanent-marker":"^6.0.0","@napi-rs/canvas":"^1.2.1","lucide-static":"^1.98.0"}}

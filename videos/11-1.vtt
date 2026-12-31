@@ -1,0 +1,217 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.103
+On Saturday, the door of the fossil hall counted nine thousand
+
+00:00:03.113 --> 00:00:06.904
+visitors. But the museum only sold five thousand tickets.
+
+00:00:07.084 --> 00:00:08.971
+So who were the other four thousand?
+
+00:00:09.394 --> 00:00:13.232
+Follow Ana. At nine, she scans her ticket and goes in.
+
+00:00:13.295 --> 00:00:16.099
+She leaves for lunch. At one, she's back.
+
+00:00:16.163 --> 00:00:18.479
+That's two scans, for one person.
+
+00:00:18.601 --> 00:00:21.505
+The door isn't broken. It counts scans, and we want to count
+
+00:00:21.515 --> 00:00:22.659
+people.
+
+00:00:22.959 --> 00:00:25.027
+Let's try it by hand on four scans.
+
+00:00:25.037 --> 00:00:27.621
+We'll use tiny tools that each do one thing.
+
+00:00:27.684 --> 00:00:30.152
+The first keeps only the accepted scans.
+
+00:00:30.273 --> 00:00:32.230
+The next keeps only the ticket number.
+
+00:00:32.293 --> 00:00:34.900
+Then a tool called uniq drops repeats.
+
+00:00:35.022 --> 00:00:38.174
+But it only compares each line with the one right above it.
+
+00:00:38.354 --> 00:00:39.707
+Will it catch Ana?
+
+00:00:42.027 --> 00:00:44.587
+It won't. Her two lines aren't neighbours.
+
+00:00:44.650 --> 00:00:47.450
+So first, we sort. Now the repeats are touching,
+
+00:00:47.460 --> 00:00:50.167
+and the extra one goes. Count the lines.
+
+00:00:50.177 --> 00:00:51.112
+Two people.
+
+00:00:51.291 --> 00:00:54.683
+Every tool reads lines and writes lines, so you can snap them
+
+00:00:54.693 --> 00:00:56.359
+together into something new.
+
+00:00:56.423 --> 00:00:58.983
+And notice, nobody changed the original file.
+
+00:00:59.000 --> 00:01:01.897
+If a step is wrong, fix it and run again.
+
+00:01:01.961 --> 00:01:05.137
+A fixed pile of input, and a brand new output.
+
+00:01:05.259 --> 00:01:06.577
+That's a batch job.
+
+00:01:06.698 --> 00:01:09.398
+What if the file is too big for the computer's memory?
+
+00:01:09.461 --> 00:01:11.383
+Then sorting works in pieces.
+
+00:01:11.447 --> 00:01:14.889
+Sort each piece on its own, and save it to disk.
+
+00:01:14.953 --> 00:01:18.542
+Then merge them, by always taking the smallest number at the
+
+00:01:18.552 --> 00:01:20.369
+front of any piece.
+
+00:01:20.669 --> 00:01:24.077
+Now take every museum in the country, for ten years.
+
+00:01:24.407 --> 00:01:28.298
+Say ten terabytes. One machine needs about twenty eight hours
+
+00:01:28.308 --> 00:01:31.414
+just to read it. Split it across a hundred machines,
+
+00:01:31.478 --> 00:01:33.342
+and it takes seventeen minutes.
+
+00:01:33.405 --> 00:01:36.987
+The file is cut into blocks, and each machine stores a few.
+
+00:01:37.411 --> 00:01:41.353
+Every block has a copy on another machine, in case one dies.
+
+00:01:41.474 --> 00:01:43.756
+And then the program travels to the data.
+
+00:01:43.820 --> 00:01:47.315
+A program is tiny, so moving it is much cheaper than moving the
+
+00:01:47.325 --> 00:01:48.156
+scans.
+
+00:01:48.336 --> 00:01:49.800
+But look what splitting does.
+
+00:01:49.810 --> 00:01:52.626
+Ana's two scans landed on different machines.
+
+00:01:52.689 --> 00:01:54.541
+Each machine counts two people.
+
+00:01:54.663 --> 00:01:56.353
+What do we get if we add those up?
+
+00:01:59.183 --> 00:02:01.860
+Six. But there are only four people here.
+
+00:02:02.039 --> 00:02:05.246
+Ana and Ben were each counted twice, because no single machine
+
+00:02:05.256 --> 00:02:07.259
+saw both of their scans.
+
+00:02:07.559 --> 00:02:10.793
+To spot a repeat, both copies have to meet.
+
+00:02:10.856 --> 00:02:14.236
+So we make a rule. Odd tickets go to one machine,
+
+00:02:14.246 --> 00:02:18.265
+even tickets to another. Real systems use a hash of the key,
+
+00:02:18.275 --> 00:02:19.907
+but the idea is the same.
+
+00:02:20.087 --> 00:02:22.589
+First, each machine works on its own piece,
+
+00:02:22.652 --> 00:02:24.783
+and labels each scan by ticket.
+
+00:02:24.847 --> 00:02:27.635
+Then they swap, so every ticket reaches the machine that owns
+
+00:02:27.645 --> 00:02:31.385
+it, in sorted order. Now the repeats are easy to drop.
+
+00:02:31.395 --> 00:02:34.682
+Two plus two is four. That recipe is called map,
+
+00:02:34.692 --> 00:02:38.362
+shuffle, reduce, and it can answer a surprising number of
+
+00:02:38.372 --> 00:02:42.395
+questions. You write two small functions, map and reduce.
+
+00:02:42.575 --> 00:02:46.447
+The system does all the splitting, moving and sorting.
+
+00:02:46.747 --> 00:02:49.941
+That middle step costs the most, because the data has to cross
+
+00:02:49.951 --> 00:02:52.547
+the network. And it has a weak spot.
+
+00:02:52.610 --> 00:02:55.797
+Say a broken scanner writes ticket zero for everyone.
+
+00:02:55.977 --> 00:02:58.724
+Every one of those scans goes to the same machine.
+
+00:02:58.903 --> 00:03:01.289
+Three machines finish in five minutes.
+
+00:03:01.353 --> 00:03:04.192
+One takes an hour, and the whole job waits for it.
+
+00:03:04.615 --> 00:03:07.879
+Adding machines won't help, because one key still goes to one
+
+00:03:07.889 --> 00:03:10.786
+place. You have to treat that key differently.
+
+00:03:10.966 --> 00:03:13.039
+Here, set the bad scans aside.
+
+00:03:13.102 --> 00:03:15.763
+If the key is real, spread it over several machines,
+
+00:03:15.773 --> 00:03:17.625
+and combine their answers at the end.
+
+00:03:17.746 --> 00:03:20.871
+So when a report is slow, look for the one machine that's still
+
+00:03:20.881 --> 00:03:21.681
+busy.
+
+00:03:21.694 --> 00:03:25.857
+To count something once, bring all its copies to one place.

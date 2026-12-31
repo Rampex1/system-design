@@ -1,0 +1,223 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.051
+It's almost three in the morning.
+
+00:00:02.231 --> 00:00:05.623
+Three machines have been building the museum's visitor report
+
+00:00:05.633 --> 00:00:08.502
+since one. And one of them just died.
+
+00:00:08.512 --> 00:00:10.225
+The director wants it at nine.
+
+00:00:10.288 --> 00:00:13.738
+Do you start over? To answer that, let's see what those
+
+00:00:13.748 --> 00:00:15.368
+machines were doing.
+
+00:00:15.668 --> 00:00:17.764
+Here are the visitor counts so far.
+
+00:00:17.944 --> 00:00:20.968
+Five thousand people went to hall seventy two.
+
+00:00:21.148 --> 00:00:24.347
+Which one is that? The names live in a separate table.
+
+00:00:24.526 --> 00:00:27.238
+Matching up two tables like this is called a join.
+
+00:00:27.302 --> 00:00:29.247
+On this screen, you did it with your eyes.
+
+00:00:29.547 --> 00:00:33.206
+But the visits are huge. Two billion of them,
+
+00:00:33.216 --> 00:00:35.300
+spread over three machines.
+
+00:00:35.538 --> 00:00:37.994
+The list of names has forty rows.
+
+00:00:38.115 --> 00:00:40.734
+To match them, something has to move.
+
+00:00:41.157 --> 00:00:42.347
+What would you send?
+
+00:00:45.375 --> 00:00:49.568
+The names, of course. Give every machine its own copy,
+
+00:00:49.578 --> 00:00:54.049
+held in memory. Then it reads its visits, and looks up each
+
+00:00:54.059 --> 00:00:58.449
+name on the spot. That's a broadcast join, because the small
+
+00:00:58.459 --> 00:01:00.056
+table goes to everyone.
+
+00:01:00.387 --> 00:01:03.685
+Regrouping the visits by hall would send over a billion rows
+
+00:01:03.695 --> 00:01:06.959
+across the network. Copying the names sends one hundred and
+
+00:01:06.969 --> 00:01:11.011
+twenty. The catch is that every machine must have room in
+
+00:01:11.021 --> 00:01:13.581
+memory for the whole small table.
+
+00:01:13.881 --> 00:01:17.916
+Next question: which countries do visitors come from?
+
+00:01:18.444 --> 00:01:21.650
+That's in the ticket file, and it has eight hundred million
+
+00:01:21.660 --> 00:01:24.111
+rows. That won't fit in memory.
+
+00:01:24.121 --> 00:01:26.310
+So now both sides have to move.
+
+00:01:26.431 --> 00:01:29.258
+Group both by ticket number, and sort them.
+
+00:01:29.380 --> 00:01:32.974
+Now walk down both lists together, like two fingers on a page.
+
+00:01:33.153 --> 00:01:36.104
+Ticket one matches. Move the left finger down.
+
+00:01:36.114 --> 00:01:39.749
+It matches again. Nobody used ticket two, so the right finger
+
+00:01:39.759 --> 00:01:42.296
+moves on. Ticket three matches.
+
+00:01:42.418 --> 00:01:45.496
+You never go back, so you need almost no memory.
+
+00:01:45.506 --> 00:01:47.411
+That's a sort-merge join.
+
+00:01:47.421 --> 00:01:49.645
+It works however big the tables are.
+
+00:01:49.767 --> 00:01:52.942
+The price is that most of the rows cross the network first.
+
+00:01:53.064 --> 00:01:56.072
+So how do you choose? If one side fits in memory,
+
+00:01:56.082 --> 00:01:59.776
+copy it everywhere. If neither side fits, sort them both and
+
+00:01:59.786 --> 00:02:00.709
+merge.
+
+00:02:01.009 --> 00:02:04.203
+Back to our crash. The work comes in pieces.
+
+00:02:04.213 --> 00:02:06.681
+Map pieces read the scans and sort them out.
+
+00:02:06.860 --> 00:02:09.363
+Reduce pieces add everything up at the end.
+
+00:02:09.426 --> 00:02:12.137
+At one, each machine finished a piece of the work.
+
+00:02:12.259 --> 00:02:14.471
+At two, they each started another.
+
+00:02:14.592 --> 00:02:18.232
+Then machine two dies, and the piece it was working on is gone.
+
+00:02:18.354 --> 00:02:20.705
+But map two finished an hour ago.
+
+00:02:20.769 --> 00:02:22.075
+Is that one safe?
+
+00:02:24.697 --> 00:02:28.321
+It isn't. Its result was sitting on machine two's own disk,
+
+00:02:28.331 --> 00:02:30.310
+and nobody had collected it yet.
+
+00:02:30.490 --> 00:02:32.047
+Saving it there was a bet.
+
+00:02:32.057 --> 00:02:34.327
+It's fast, and crashes are rare.
+
+00:02:34.449 --> 00:02:37.729
+So the two healthy machines redo both pieces.
+
+00:02:37.851 --> 00:02:41.196
+Everything else is kept. And with every map result ready,
+
+00:02:41.206 --> 00:02:42.856
+the final step can start.
+
+00:02:42.866 --> 00:02:44.614
+It has to wait for all of them.
+
+00:02:44.677 --> 00:02:47.087
+The report's done at five instead of four.
+
+00:02:47.104 --> 00:02:48.747
+The director never knows.
+
+00:02:49.275 --> 00:02:52.957
+Newer engines, like Spark, keep as much as they can in memory,
+
+00:02:52.967 --> 00:02:56.382
+which is faster still. And if a piece disappears,
+
+00:02:56.392 --> 00:02:59.679
+they remember the recipe that made it, and cook just that piece
+
+00:02:59.689 --> 00:03:00.786
+again.
+
+00:03:01.086 --> 00:03:03.770
+Why does that work? The input never changed,
+
+00:03:03.780 --> 00:03:06.723
+and the same task gives the same answer every time.
+
+00:03:06.903 --> 00:03:09.417
+But what if a task emailed Ana to thank her?
+
+00:03:09.480 --> 00:03:11.321
+Run it twice, and she gets two.
+
+00:03:11.558 --> 00:03:13.363
+You can throw away a file.
+
+00:03:13.427 --> 00:03:15.326
+You can't throw away an email.
+
+00:03:15.343 --> 00:03:18.901
+So a task only writes to a new file, out of sight.
+
+00:03:19.081 --> 00:03:22.361
+When all of it is ready, you switch readers over in one move.
+
+00:03:22.541 --> 00:03:24.939
+Nobody ever sees a half finished report.
+
+00:03:25.060 --> 00:03:28.108
+And if today's has a bug, yesterday's is still there.
+
+00:03:28.287 --> 00:03:30.077
+Fix the code, and run it again.
+
+00:03:30.087 --> 00:03:34.529
+Never touch the input. Then a crash only costs you time.

@@ -1,0 +1,223 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.150
+Nina's bike shop is now two hundred shops, sharing one
+
+00:00:03.160 --> 00:00:06.126
+database. Someone asks what a chain costs.
+
+00:00:06.190 --> 00:00:09.245
+The answer is instant. Someone else asks for the total sales
+
+00:00:09.255 --> 00:00:11.537
+last year. That takes forty seconds.
+
+00:00:11.658 --> 00:00:13.963
+Same database, same disk.
+
+00:00:14.386 --> 00:00:15.368
+Why?
+
+00:00:15.668 --> 00:00:19.269
+Start with the fast one. The database cuts its disk into blocks
+
+00:00:19.279 --> 00:00:21.874
+of the same size, called pages.
+
+00:00:22.053 --> 00:00:25.090
+These pages hold prices, in alphabetical order.
+
+00:00:25.153 --> 00:00:27.934
+And one page on top holds only signposts.
+
+00:00:28.172 --> 00:00:31.684
+Looking for the chain? Chain comes before fork,
+
+00:00:31.701 --> 00:00:34.111
+so go left. And there it is.
+
+00:00:34.232 --> 00:00:36.584
+You read two pages, and you're done.
+
+00:00:36.763 --> 00:00:40.960
+This is a B-tree, and most databases you've heard of use one.
+
+00:00:41.140 --> 00:00:43.352
+A real page fits a lot more.
+
+00:00:43.683 --> 00:00:47.288
+Say each one has five hundred signposts, not three.
+
+00:00:47.467 --> 00:00:50.121
+How many pages could you reach in two hops?
+
+00:00:52.858 --> 00:00:55.361
+Five hundred, times five hundred.
+
+00:00:55.482 --> 00:00:57.044
+That's a quarter of a million.
+
+00:00:57.107 --> 00:01:00.186
+Add one more hop, and it's a hundred and twenty-five million
+
+00:01:00.196 --> 00:01:04.539
+pages. With pages of eight kilobytes, that's about a terabyte,
+
+00:01:04.549 --> 00:01:08.417
+three hops away. And the pages near the top get used so often
+
+00:01:08.427 --> 00:01:10.895
+that they usually sit in memory already.
+
+00:01:11.195 --> 00:01:14.018
+To change a price, you go to its page and write over the old
+
+00:01:14.028 --> 00:01:16.855
+one. No old copies left lying around.
+
+00:01:16.919 --> 00:01:18.987
+But now Nina starts selling cables.
+
+00:01:18.997 --> 00:01:23.044
+A cable goes between brake and chain, and this page is full.
+
+00:01:23.107 --> 00:01:26.678
+So the page splits in two, and each half gets some room.
+
+00:01:26.915 --> 00:01:29.580
+The page above needs one more signpost.
+
+00:01:29.644 --> 00:01:32.657
+That's three pages written, for one small part.
+
+00:01:32.674 --> 00:01:35.137
+And if the power goes after the second one,
+
+00:01:35.147 --> 00:01:37.998
+the chain sits on a page that nothing points to.
+
+00:01:38.177 --> 00:01:41.917
+So before it touches any page, the database writes down its
+
+00:01:41.927 --> 00:01:44.290
+plan, at the end of a log.
+
+00:01:44.528 --> 00:01:48.388
+After a crash, it reads the plan and finishes the job.
+
+00:01:48.452 --> 00:01:50.710
+That's called a write-ahead log.
+
+00:01:51.041 --> 00:01:55.331
+The other popular design, the LSM tree, never overwrites.
+
+00:01:55.453 --> 00:01:58.060
+It writes new files, and merges them later.
+
+00:01:58.123 --> 00:02:00.509
+So it usually takes in writes faster.
+
+00:02:00.631 --> 00:02:04.132
+A B-tree keeps each price in exactly one place,
+
+00:02:04.149 --> 00:02:06.616
+so its reads are more predictable.
+
+00:02:06.916 --> 00:02:09.778
+Now, the slow question. Here are the sales.
+
+00:02:09.842 --> 00:02:12.565
+To add up the year, you only need this one column.
+
+00:02:12.686 --> 00:02:15.525
+But on the disk, each sale is stored in one piece.
+
+00:02:15.705 --> 00:02:19.694
+Date, shop, item, paid. Then the next sale.
+
+00:02:19.815 --> 00:02:21.361
+So the amounts are scattered.
+
+00:02:21.371 --> 00:02:25.006
+And a disk reads whole pages, so you drag everything else along
+
+00:02:25.016 --> 00:02:29.098
+with them. Two hundred million sales, a hundred bytes each.
+
+00:02:29.428 --> 00:02:33.150
+That's twenty gigabytes, to use four bytes from each sale.
+
+00:02:33.329 --> 00:02:37.766
+So flip it. Store all the dates together, then all the shops,
+
+00:02:37.776 --> 00:02:40.081
+all the items, and all the amounts.
+
+00:02:40.319 --> 00:02:43.576
+The first in each group still belong to the same sale.
+
+00:02:43.639 --> 00:02:47.210
+But now you read just this stretch, and skip the rest.
+
+00:02:47.389 --> 00:02:49.811
+Twenty gigabytes becomes less than one.
+
+00:02:49.990 --> 00:02:51.947
+Forty seconds becomes less than two.
+
+00:02:52.475 --> 00:02:55.019
+So here's a question. To print one receipt,
+
+00:02:55.029 --> 00:02:56.568
+which layout would you want?
+
+00:02:59.247 --> 00:03:02.109
+Rows. The whole sale is in one place.
+
+00:03:02.173 --> 00:03:05.337
+With columns, you'd have to collect it from every column,
+
+00:03:05.516 --> 00:03:07.253
+one piece at a time.
+
+00:03:07.553 --> 00:03:09.099
+Columns have one more trick.
+
+00:03:09.109 --> 00:03:11.908
+If you sort the sales by shop, that column is just the same
+
+00:03:11.918 --> 00:03:14.978
+numbers, over and over. So don't store them all.
+
+00:03:15.506 --> 00:03:17.760
+Store "shop four, six times.
+
+00:03:17.770 --> 00:03:21.962
+Shop seven, four times." How many sales did shop four make?
+
+00:03:21.972 --> 00:03:23.499
+It's already written down.
+
+00:03:23.799 --> 00:03:26.267
+So big companies often keep both.
+
+00:03:26.330 --> 00:03:29.134
+The tills use a database that stores rows.
+
+00:03:29.198 --> 00:03:32.195
+Its data gets copied into another one that stores columns,
+
+00:03:32.205 --> 00:03:35.241
+just for reports. That's called a data warehouse.
+
+00:03:35.258 --> 00:03:38.220
+It's one more system to run, and its numbers are a little
+
+00:03:38.230 --> 00:03:39.030
+behind.
+
+00:03:39.159 --> 00:03:42.764
+So before you pick a database, look at your questions.
+
+00:03:42.828 --> 00:03:46.144
+Then store the data the way you'll ask for it.

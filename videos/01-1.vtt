@@ -1,0 +1,220 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.944
+It's quarter past twelve, and Nina has a line out the door.
+
+00:00:04.007 --> 00:00:06.579
+She taps pay. Nothing happens.
+
+00:00:06.643 --> 00:00:09.110
+It's the same in all two thousand shops.
+
+00:00:09.533 --> 00:00:13.510
+At that same moment, in head office, Omar clicks a button.
+
+00:00:13.574 --> 00:00:16.250
+He wants to know this year's best selling sandwich.
+
+00:00:16.372 --> 00:00:20.523
+Nothing is broken. So how can his question freeze her till?
+
+00:00:20.823 --> 00:00:23.047
+Both of them are using the same database.
+
+00:00:23.168 --> 00:00:27.133
+It holds one big table, with a row for every order this year.
+
+00:00:27.371 --> 00:00:31.104
+Nina needs one order. The database keeps an index,
+
+00:00:31.167 --> 00:00:34.339
+like the one at the back of a book, so it jumps straight to her
+
+00:00:34.349 --> 00:00:38.325
+row, changes one word, and is done in a few milliseconds.
+
+00:00:38.853 --> 00:00:40.968
+Omar isn't asking about one order.
+
+00:00:40.978 --> 00:00:43.627
+To count sandwiches, the database has to go through every
+
+00:00:43.637 --> 00:00:46.139
+order, all four hundred million of them.
+
+00:00:46.562 --> 00:00:49.042
+Say each row takes five hundred bytes.
+
+00:00:49.059 --> 00:00:51.143
+That's two hundred gigabytes to read.
+
+00:00:51.206 --> 00:00:53.681
+If the disk can read half a gigabyte a second,
+
+00:00:53.691 --> 00:00:55.381
+that's almost seven minutes.
+
+00:00:55.502 --> 00:00:58.422
+And for those seven minutes, the disk is busy with Omar.
+
+00:00:58.486 --> 00:01:01.058
+Her tiny request has to squeeze in somewhere.
+
+00:01:01.122 --> 00:01:03.972
+His rows fill up the memory too, and push hers out.
+
+00:01:04.036 --> 00:01:06.283
+So every till slows to a crawl.
+
+00:01:06.613 --> 00:01:08.217
+These are two different jobs.
+
+00:01:08.227 --> 00:01:10.300
+Nina's kind is called operational.
+
+00:01:10.317 --> 00:01:13.829
+Small, constant, and someone's standing there waiting.
+
+00:01:14.160 --> 00:01:17.505
+Omar's is analytical: a few questions that touch almost
+
+00:01:17.515 --> 00:01:22.014
+everything. You'll see them shortened to OLTP and OLAP.
+
+00:01:22.136 --> 00:01:25.764
+The difference is what matters: one row, or every row.
+
+00:01:26.064 --> 00:01:28.183
+So, do you ban reports at lunchtime?
+
+00:01:28.305 --> 00:01:31.070
+This chain runs from coast to coast, and lunch moves with the
+
+00:01:31.080 --> 00:01:34.186
+sun. All afternoon, it's lunchtime somewhere.
+
+00:01:34.365 --> 00:01:37.559
+Instead, give Omar a database of his own, called a data
+
+00:01:37.569 --> 00:01:41.344
+warehouse. Every fifteen minutes, a job copies the new orders
+
+00:01:41.354 --> 00:01:44.746
+across. Now he can keep his machine busy all day,
+
+00:01:44.756 --> 00:01:46.295
+and Nina never notices.
+
+00:01:46.416 --> 00:01:48.489
+The copying isn't quite that simple.
+
+00:01:48.611 --> 00:01:51.798
+The tills save a price as nine hundred and fifty cents.
+
+00:01:51.861 --> 00:01:54.480
+The delivery app saves nine dollars fifty.
+
+00:01:54.601 --> 00:01:56.755
+Add those up, and you get nonsense.
+
+00:01:56.935 --> 00:01:58.840
+So the job has three steps.
+
+00:01:58.850 --> 00:02:02.630
+Extract the data, transform it into one agreed format,
+
+00:02:02.693 --> 00:02:03.663
+and load it.
+
+00:02:04.086 --> 00:02:06.287
+Many teams swap the last two steps.
+
+00:02:06.409 --> 00:02:09.267
+They load the raw data first, and clean it up inside the
+
+00:02:09.277 --> 00:02:12.587
+warehouse. Then if a rule turns out to be wrong,
+
+00:02:12.597 --> 00:02:16.109
+the original is still there, and they can run it again.
+
+00:02:16.440 --> 00:02:19.739
+Some keep a whole store of raw files, for questions nobody has
+
+00:02:19.749 --> 00:02:23.064
+thought of yet. People call that a data lake.
+
+00:02:23.364 --> 00:02:26.029
+A separate copy can also be stored differently.
+
+00:02:26.150 --> 00:02:28.653
+On disk, a table is one long strip.
+
+00:02:28.670 --> 00:02:31.404
+The orders database keeps each order together.
+
+00:02:31.468 --> 00:02:33.900
+The warehouse keeps each column together.
+
+00:02:33.964 --> 00:02:36.490
+Omar only needs the item and the quantity.
+
+00:02:36.611 --> 00:02:38.946
+In the top layout, they're scattered everywhere,
+
+00:02:38.956 --> 00:02:40.588
+so the disk reads it all.
+
+00:02:40.709 --> 00:02:42.701
+Below, they're side by side.
+
+00:02:42.822 --> 00:02:45.994
+Two hundred gigabytes becomes eight, and seven minutes becomes
+
+00:02:46.004 --> 00:02:47.298
+sixteen seconds.
+
+00:02:47.478 --> 00:02:50.166
+So why not store Nina's orders that way too?
+
+00:02:52.729 --> 00:02:54.489
+She wants one whole order.
+
+00:02:54.552 --> 00:02:56.369
+On top, it's in one place.
+
+00:02:56.491 --> 00:02:58.819
+Below, it's in pieces all over the disk.
+
+00:02:58.941 --> 00:03:02.244
+Each layout is slow at the other one's job.
+
+00:03:02.544 --> 00:03:06.474
+Separation has a price. The last copy ran at noon.
+
+00:03:06.491 --> 00:03:09.110
+A new order comes in at four minutes past.
+
+00:03:09.231 --> 00:03:13.556
+At ten past, Omar opens his report, and that order isn't there.
+
+00:03:13.678 --> 00:03:16.970
+Is that a bug? For a yearly total, no.
+
+00:03:16.987 --> 00:03:20.801
+For the kitchen, deciding what to cook, it certainly is.
+
+00:03:20.864 --> 00:03:23.745
+You could copy more often, but a copy is always a little
+
+00:03:23.755 --> 00:03:26.706
+behind. So the kitchen stays on the live database.
+
+00:03:26.716 --> 00:03:28.447
+So start with who's asking.
+
+00:03:28.457 --> 00:03:31.157
+If someone's waiting at a counter, use the live data.
+
+00:03:31.221 --> 00:03:34.409
+If someone's just wondering, give them a copy.

@@ -1,0 +1,211 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.301
+A bike company wants to help researchers, so it publishes
+
+00:00:03.311 --> 00:00:06.800
+everyone's rides. First, it removes all the names.
+
+00:00:07.130 --> 00:00:10.243
+That should be safe. But by dinner time, a neighbour knows that
+
+00:00:10.253 --> 00:00:12.709
+Nora rides to a clinic every Thursday.
+
+00:00:12.831 --> 00:00:16.281
+She never told anyone. If she had wanted them to know,
+
+00:00:16.291 --> 00:00:19.873
+she would have said so. So how did they find out?
+
+00:00:20.173 --> 00:00:22.582
+Here are the company's six hundred members.
+
+00:00:22.646 --> 00:00:24.440
+One of these squares is Nora.
+
+00:00:24.678 --> 00:00:27.691
+The neighbour knows a few ordinary things about her.
+
+00:00:27.754 --> 00:00:30.942
+How many facts will it take until only one square is left?
+
+00:00:33.064 --> 00:00:34.881
+She lives in the same part of town.
+
+00:00:34.944 --> 00:00:37.110
+Forty left. She's a woman.
+
+00:00:37.174 --> 00:00:40.233
+Twenty one. Born in nineteen eighty four.
+
+00:00:40.297 --> 00:00:43.205
+Three. In March. One.
+
+00:00:43.443 --> 00:00:47.195
+Four facts. None of them is a secret, and none of them is a
+
+00:00:47.205 --> 00:00:50.845
+name. But put together, they fit only one person.
+
+00:00:50.908 --> 00:00:52.400
+They work like a fingerprint.
+
+00:00:52.522 --> 00:00:56.448
+And it isn't just Nora. Researchers found that in the United
+
+00:00:56.458 --> 00:01:00.743
+States, a birth date, a gender and a postcode are enough to
+
+00:01:00.753 --> 00:01:02.822
+point to more than half of all people.
+
+00:01:02.832 --> 00:01:05.810
+It gets worse. You don't even have to know her.
+
+00:01:05.874 --> 00:01:09.061
+A running club puts its results online, with names.
+
+00:01:09.124 --> 00:01:11.859
+Same area, same birth month, same person.
+
+00:01:12.097 --> 00:01:14.599
+Match up the two lists, and her name is back.
+
+00:01:14.778 --> 00:01:17.346
+Any computer can do that for all six hundred people in a
+
+00:01:17.356 --> 00:01:19.393
+second. A boss could do it.
+
+00:01:19.515 --> 00:01:21.356
+So could an insurer.
+
+00:01:21.656 --> 00:01:24.212
+Could you give everyone a random number instead?
+
+00:01:24.222 --> 00:01:27.799
+It helps a little. But all of Nora's rides still share the same
+
+00:01:27.809 --> 00:01:30.969
+number. So if you see her leave work on Monday,
+
+00:01:30.979 --> 00:01:32.297
+you have all the rest.
+
+00:01:32.476 --> 00:01:34.909
+So ask what the researchers really need.
+
+00:01:34.972 --> 00:01:37.196
+They wanted to know which stations are busy.
+
+00:01:37.213 --> 00:01:40.598
+You can count that yourself, and share only the totals.
+
+00:01:40.719 --> 00:01:43.222
+And if a group is tiny, don't show the number,
+
+00:01:43.285 --> 00:01:45.649
+because a total of one is a person again.
+
+00:01:45.828 --> 00:01:48.280
+That takes some care, and the researchers get a little less
+
+00:01:48.290 --> 00:01:50.792
+detail. It's a fair trade.
+
+00:01:51.092 --> 00:01:52.700
+There's a second problem.
+
+00:01:52.764 --> 00:01:55.963
+The full list is still sitting on the company's computers.
+
+00:01:56.026 --> 00:02:00.038
+It stores thirty new rides a day, and never deletes one.
+
+00:02:00.217 --> 00:02:03.323
+On day three hundred, somebody steals a password.
+
+00:02:03.387 --> 00:02:06.523
+It could just as well be a lost laptop, or a bug nobody has
+
+00:02:06.533 --> 00:02:10.208
+noticed yet. Nine thousand rides are gone, with names.
+
+00:02:10.271 --> 00:02:13.714
+Now imagine the company deleted rides after thirty days.
+
+00:02:13.835 --> 00:02:16.442
+That's long enough to send a bill and settle a complaint.
+
+00:02:16.622 --> 00:02:18.156
+Same thief, same password.
+
+00:02:18.166 --> 00:02:20.861
+Nine hundred. That's ten times less, and nobody had to be
+
+00:02:20.871 --> 00:02:22.317
+clever on the day.
+
+00:02:22.617 --> 00:02:24.144
+You can shrink it further.
+
+00:02:24.208 --> 00:02:26.919
+For every field, ask what it is for.
+
+00:02:27.040 --> 00:02:28.888
+The email is for receipts.
+
+00:02:28.898 --> 00:02:30.472
+The rides are for the bill.
+
+00:02:30.489 --> 00:02:33.671
+The birth date? Gender? Nobody can say.
+
+00:02:33.681 --> 00:02:37.340
+So stop asking for them. The best time to do this is before you
+
+00:02:37.350 --> 00:02:40.921
+build. A column that never existed can't be stolen,
+
+00:02:40.938 --> 00:02:43.161
+or sold, or used for something new.
+
+00:02:43.492 --> 00:02:47.185
+It has a cost. You give up questions you might want to ask one
+
+00:02:47.195 --> 00:02:51.365
+day. And deleting takes work, because copies hide in backups,
+
+00:02:51.375 --> 00:02:53.448
+and in files on people's laptops.
+
+00:02:53.871 --> 00:02:57.043
+Restore an old backup, and the deleted rides come back,
+
+00:02:57.053 --> 00:02:58.847
+so you have to delete them again.
+
+00:02:59.270 --> 00:03:01.308
+And yes, Nora ticked a box.
+
+00:03:01.546 --> 00:03:05.290
+But the choice was to accept everything, or walk to work.
+
+00:03:05.713 --> 00:03:08.866
+She agreed to a bill, not to a map of her life.
+
+00:03:09.046 --> 00:03:11.176
+She trusted them to be careful with it.
+
+00:03:11.600 --> 00:03:14.957
+Here's a good test. If Nora could watch what you do with her
+
+00:03:14.967 --> 00:03:17.109
+rides, would she be surprised?
+
+00:03:17.289 --> 00:03:19.067
+You can't always stop a thief.
+
+00:03:19.077 --> 00:03:22.299
+But data you don't keep can't leak.
