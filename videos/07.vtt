@@ -1,0 +1,367 @@
+WEBVTT
+
+00:00:00.140 --> 00:00:03.977
+It's midnight and your monitoring system is paging you.
+
+00:00:04.494 --> 00:00:08.032
+One database server is nearly out of capacity.
+
+00:00:08.032 --> 00:00:11.349
+Three other servers have hardly anything to do.
+
+00:00:11.494 --> 00:00:14.157
+You added those machines last week.
+
+00:00:14.556 --> 00:00:19.163
+Why didn't the workload spread out? Let's build a small
+
+00:00:19.163 --> 00:00:22.569
+version of the routing system and find the problem.
+
+00:00:23.350 --> 00:00:26.904
+Our customers run refrigerated trucks.
+
+00:00:27.125 --> 00:00:30.959
+Every few seconds each truck sends its temperature
+
+00:00:30.959 --> 00:00:35.940
+and a timestamp. We need the latest reading for one truck,
+
+00:00:35.966 --> 00:00:39.489
+a day of history for a fleet and a search
+
+00:00:39.489 --> 00:00:43.281
+for trucks reporting unusually high temperatures.
+
+00:00:43.932 --> 00:00:48.453
+Each question suggests a different way of organizing the data.
+
+00:00:50.444 --> 00:00:52.272
+Making four copies can help
+
+00:00:52.272 --> 00:00:55.233
+with some reads and with machine failures.
+
+00:00:55.631 --> 00:01:00.598
+But each complete copy still needs to store every reading.
+
+00:01:01.115 --> 00:01:04.179
+Sharding divides the readings into groups.
+
+00:01:04.577 --> 00:01:08.831
+Each group, called a shard, owns a different subset.
+
+00:01:09.125 --> 00:01:12.365
+Often we also replicate each shard so
+
+00:01:12.365 --> 00:01:16.514
+that one failed machine doesn't take its data away.
+
+00:01:17.473 --> 00:01:19.972
+Let's size the incoming stream.
+
+00:01:20.965 --> 00:01:25.750
+Sixty thousand trucks, one reading every five seconds.
+
+00:01:25.750 --> 00:01:29.231
+That's twelve thousand writes per second on average.
+
+00:01:29.451 --> 00:01:32.379
+With four equally capable machines we'd love
+
+00:01:32.379 --> 00:01:36.095
+to see three thousand each. But the way we choose
+
+00:01:36.095 --> 00:01:39.961
+the shard key determines whether that's even possible.
+
+00:01:41.952 --> 00:01:46.279
+Say we assign each quarter of the year to a different machine.
+
+00:01:46.500 --> 00:01:48.435
+This is range sharding.
+
+00:01:48.461 --> 00:01:52.878
+A report for a day in February can go straight to one machine.
+
+00:01:53.277 --> 00:01:56.475
+Now imagine today is January first.
+
+00:01:56.695 --> 00:02:00.428
+Where do all twelve thousand new readings go?
+
+00:02:01.079 --> 00:02:04.961
+Every single one lands on the first server.
+
+00:02:05.502 --> 00:02:10.006
+We've created a hot spot. Our machines may eventually hold
+
+00:02:10.006 --> 00:02:14.554
+similar amounts of historical data, but the writes all go
+
+00:02:14.554 --> 00:02:17.945
+to whichever range contains the current time.
+
+00:02:18.239 --> 00:02:22.478
+Adding another range for next January won't help us today.
+
+00:02:22.995 --> 00:02:27.204
+Storage balance and traffic balance are two different things.
+
+00:02:27.984 --> 00:02:31.981
+Try a different rule. Feed the truck identifier into
+
+00:02:31.981 --> 00:02:37.052
+a hash function that spreads identifiers over a wide range.
+
+00:02:37.272 --> 00:02:40.085
+Divide that range between machines.
+
+00:02:40.230 --> 00:02:44.927
+The same truck keeps landing on the same owner, while two trucks
+
+00:02:44.927 --> 00:02:49.730
+with consecutive numbers can land on very different servers.
+
+00:02:49.972 --> 00:02:54.446
+We can still keep time order locally. Group by truck
+
+00:02:54.446 --> 00:02:57.941
+and store each truck's readings in timestamp order.
+
+00:02:58.161 --> 00:03:02.845
+To get one hour for truck four eighty-two,
+
+00:03:02.991 --> 00:03:06.991
+first route by truck, then scan that hour.
+
+00:03:07.285 --> 00:03:10.885
+To get one hour for every truck in the fleet,
+
+00:03:11.031 --> 00:03:13.456
+we'll need more than one shard.
+
+00:03:15.447 --> 00:03:18.779
+What if we assign a whole customer to one shard?
+
+00:03:18.925 --> 00:03:21.707
+That makes a fleet report convenient,
+
+00:03:21.852 --> 00:03:25.987
+and moving a customer to a dedicated machine becomes easier.
+
+00:03:26.207 --> 00:03:29.954
+But our biggest customer runs half the vehicles.
+
+00:03:30.250 --> 00:03:35.095
+Hashing its customer identifier still sends half the writes
+
+00:03:35.095 --> 00:03:39.258
+to a single place. Same key, same result.
+
+00:03:40.217 --> 00:03:44.575
+A compromise is to give large fleets several buckets.
+
+00:03:44.795 --> 00:03:47.932
+Pick a bucket using the truck identifier.
+
+00:03:48.228 --> 00:03:52.020
+Keep a directory with the bucket count for each customer.
+
+00:03:52.315 --> 00:03:56.375
+We now have more freedom to distribute large fleets,
+
+00:03:56.669 --> 00:04:01.472
+but the report needs to request and combine several results.
+
+00:04:01.692 --> 00:04:05.173
+That complexity belongs in our cost estimate.
+
+00:04:06.658 --> 00:04:10.656
+We need a fifth machine. Here's why dividing a hash
+
+00:04:10.656 --> 00:04:12.932
+by the current machine count can hurt.
+
+00:04:13.153 --> 00:04:16.497
+A hash value of nineteen gives remainder three
+
+00:04:16.497 --> 00:04:19.754
+with four machines, and four with five.
+
+00:04:20.049 --> 00:04:23.009
+A lot of other keys change owners too.
+
+00:04:23.155 --> 00:04:27.823
+We'd move data between old machines that weren't even full.
+
+00:04:28.679 --> 00:04:32.500
+Instead, create more logical shards than machines.
+
+00:04:32.528 --> 00:04:37.239
+For example, give the system a hundred logical shards
+
+00:04:37.239 --> 00:04:40.512
+and place twenty-five on each of four machines.
+
+00:04:40.910 --> 00:04:43.811
+The hash chooses a logical shard.
+
+00:04:43.898 --> 00:04:47.957
+A small directory maps each shard to a physical owner.
+
+00:04:48.252 --> 00:04:53.040
+Changing ownership no longer changes the hash calculation.
+
+00:04:53.820 --> 00:04:57.224
+With equal sized shards, moving five
+
+00:04:57.224 --> 00:05:01.373
+from each existing machine gives the newcomer twenty.
+
+00:05:01.667 --> 00:05:04.791
+Only a fifth of the dataset moves.
+
+00:05:04.938 --> 00:05:08.014
+Another approach, consistent hashing,
+
+00:05:08.014 --> 00:05:10.989
+assigns intervals on a ring to machines.
+
+00:05:11.209 --> 00:05:16.205
+Adding a machine changes ownership of selected intervals.
+
+00:05:16.499 --> 00:05:21.362
+In either case, measure the real traffic those intervals carry.
+
+00:05:22.439 --> 00:05:24.983
+Moving live data takes care.
+
+00:05:25.279 --> 00:05:29.963
+Copy a snapshot while the old owner continues serving.
+
+00:05:30.257 --> 00:05:33.426
+Stream changes that arrived during the copy.
+
+00:05:33.823 --> 00:05:37.643
+Once caught up, coordinate the ownership switch
+
+00:05:37.643 --> 00:05:41.273
+so only the correct owner accepts new writes.
+
+00:05:41.566 --> 00:05:45.550
+Keep the old copy until you've verified the transition
+
+00:05:45.550 --> 00:05:48.540
+and dealt with clients using old routes.
+
+00:05:49.563 --> 00:05:53.206
+A truck reconnects using yesterday's directory.
+
+00:05:53.293 --> 00:05:56.238
+It sends a reading to the previous owner.
+
+00:05:56.384 --> 00:05:59.178
+We can reject that stale route and ask
+
+00:05:59.178 --> 00:06:02.956
+for a refresh, or forward the request.
+
+00:06:03.177 --> 00:06:07.711
+Whichever approach we choose, use an identifier for each reading
+
+00:06:07.858 --> 00:06:12.200
+so a retry doesn't silently create two measurements.
+
+00:06:13.054 --> 00:06:15.521
+Automatic balancing is convenient
+
+00:06:15.521 --> 00:06:19.299
+until a transient problem looks like permanent overload.
+
+00:06:19.593 --> 00:06:24.070
+Copying a shard consumes disk and network capacity,
+
+00:06:24.096 --> 00:06:27.636
+which can make an already stressed cluster slower.
+
+00:06:28.287 --> 00:06:33.522
+Limit simultaneous moves. Look for sustained imbalance.
+
+00:06:34.039 --> 00:06:38.990
+Make it possible for an operator to pause and inspect a move.
+
+00:06:40.626 --> 00:06:43.702
+Now our dispatcher asks for all recent readings
+
+00:06:43.702 --> 00:06:47.093
+over eight degrees. We didn't shard by temperature.
+
+00:06:47.492 --> 00:06:52.251
+One solution is a local secondary index on every shard.
+
+00:06:52.902 --> 00:06:56.739
+Each owner updates its own index as it writes.
+
+00:06:57.032 --> 00:07:00.213
+The dispatcher sends a search to all shards
+
+00:07:00.213 --> 00:07:04.646
+and combines the matches. That's scatter and gather.
+
+00:07:05.351 --> 00:07:07.788
+A global index groups entries
+
+00:07:07.788 --> 00:07:11.506
+by the search field across the entire dataset.
+
+00:07:11.801 --> 00:07:16.184
+It can direct a query to fewer places. But a new reading
+
+00:07:16.184 --> 00:07:19.606
+and its index entry may belong to different owners.
+
+00:07:20.599 --> 00:07:23.363
+We either coordinate their updates or accept
+
+00:07:23.363 --> 00:07:26.993
+that a recent reading might be missing from a search.
+
+00:07:28.352 --> 00:07:31.102
+If an alert is urgent, I'd evaluate
+
+00:07:31.102 --> 00:07:33.435
+the temperature as the reading arrives
+
+00:07:33.435 --> 00:07:37.198
+and put the alert onto a reliable delivery path.
+
+00:07:37.849 --> 00:07:41.476
+A periodically refreshed search index serves a different
+
+00:07:41.476 --> 00:07:45.532
+purpose. Think about which callers can tolerate
+
+00:07:45.532 --> 00:07:49.562
+an incomplete answer while the index catches up.
+
+00:07:51.896 --> 00:07:53.980
+Back to the midnight page.
+
+00:07:54.125 --> 00:07:57.442
+Compare writes per shard with stored bytes.
+
+00:07:57.469 --> 00:08:00.875
+Look at the hottest keys and the current routing rule.
+
+00:08:01.021 --> 00:08:04.900
+If today's timestamps own all the traffic,
+
+00:08:04.900 --> 00:08:08.617
+a bigger cluster with the same rule will disappoint you.
+
+00:08:09.135 --> 00:08:11.664
+Change the distribution first,
+
+00:08:11.811 --> 00:08:15.529
+then replay a busy interval to verify the fix.

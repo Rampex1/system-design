@@ -1,0 +1,403 @@
+WEBVTT
+
+00:00:00.140 --> 00:00:03.432
+It's Monday morning at a museum. The entrance scanners
+
+00:00:03.432 --> 00:00:06.709
+recorded forty eight thousand scans over the weekend.
+
+00:00:06.934 --> 00:00:09.780
+The ticket office sold thirty one thousand tickets.
+
+00:00:09.780 --> 00:00:13.190
+By noon, the director wants to know which exhibit
+
+00:00:13.190 --> 00:00:16.927
+drew the biggest crowd. Which number would you use?
+
+00:00:17.085 --> 00:00:19.287
+Let me show you why neither will do.
+
+00:00:19.941 --> 00:00:22.654
+People leave for lunch and come back.
+
+00:00:22.878 --> 00:00:25.500
+One ticket admits you to several exhibits.
+
+00:00:25.541 --> 00:00:28.726
+And a scan might represent a rejected ticket.
+
+00:00:28.885 --> 00:00:31.010
+So we'll define attendance as distinct
+
+00:00:31.010 --> 00:00:34.339
+tickets accepted at an exhibit each day.
+
+00:00:34.564 --> 00:00:38.105
+We'll build a batch job, a computation that takes
+
+00:00:38.105 --> 00:00:42.288
+a bounded collection of inputs and produces a new dataset.
+
+00:00:44.049 --> 00:00:46.329
+Let's do a tiny version by hand.
+
+00:00:46.423 --> 00:00:49.018
+Here's Saturday at the fossil exhibit.
+
+00:00:49.112 --> 00:00:53.254
+Ticket one comes in twice. Ticket two is denied.
+
+00:00:53.479 --> 00:00:55.563
+Ticket three comes in once.
+
+00:00:55.787 --> 00:01:00.442
+If this were your whole input file, you should get two visitors.
+
+00:01:00.758 --> 00:01:04.481
+Keep this file around as a test while we scale up.
+
+00:01:05.463 --> 00:01:09.737
+On one machine we could solve this with ordinary Unix tools.
+
+00:01:09.896 --> 00:01:12.872
+Filter the lines to keep accepted entries.
+
+00:01:13.096 --> 00:01:18.446
+Extract just the ticket identifier. Sort those identifiers,
+
+00:01:18.487 --> 00:01:22.931
+then collapse adjacent duplicates and count the lines left over.
+
+00:01:23.602 --> 00:01:27.233
+Each program reads a stream of text and writes one,
+
+00:01:27.274 --> 00:01:29.764
+so you can connect them with pipes.
+
+00:01:30.548 --> 00:01:33.564
+Can we save time by skipping the sort?
+
+00:01:33.723 --> 00:01:37.578
+Try it with these three tickets. A tool that only
+
+00:01:37.578 --> 00:01:40.961
+compares neighboring lines will miss the duplicate.
+
+00:01:41.120 --> 00:01:44.922
+You could use a hash set to remember every ticket instead.
+
+00:01:45.080 --> 00:01:47.822
+That's often faster, provided all those
+
+00:01:47.822 --> 00:01:50.929
+distinct keys fit comfortably in memory.
+
+00:01:51.648 --> 00:01:54.847
+Here's what an external sort does when they don't fit.
+
+00:01:55.071 --> 00:01:59.570
+Read a manageable chunk, sort it and write the sorted run
+
+00:01:59.570 --> 00:02:03.950
+to disk. Repeat. To merge the runs,
+
+00:02:03.950 --> 00:02:07.608
+look at the next record in each and pick the smallest.
+
+00:02:07.702 --> 00:02:09.827
+You can make several merge passes
+
+00:02:09.827 --> 00:02:12.475
+if you have too many runs open at once.
+
+00:02:14.039 --> 00:02:18.851
+Now imagine hundreds of museums sending years of scans.
+
+00:02:19.009 --> 00:02:22.682
+A distributed file system can store replicated blocks
+
+00:02:22.682 --> 00:02:27.402
+across worker machines and schedule work near the bytes.
+
+00:02:27.561 --> 00:02:31.588
+With an object store, the compute cluster often sits apart
+
+00:02:31.588 --> 00:02:34.736
+from storage. You can shut those workers down
+
+00:02:34.736 --> 00:02:38.078
+after the report runs and keep the files.
+
+00:02:38.322 --> 00:02:41.811
+Before we start, record exactly which object
+
+00:02:41.811 --> 00:02:45.692
+versions belong to the run. That's our manifest.
+
+00:02:45.785 --> 00:02:48.960
+Pin the exhibit catalog too, and decide how
+
+00:02:48.960 --> 00:02:52.263
+to convert scan times to the museum's local date.
+
+00:02:52.488 --> 00:02:55.819
+Otherwise rerunning the job tomorrow could change Saturday's
+
+00:02:55.819 --> 00:02:59.792
+answer simply because a new file landed while we were reading.
+
+00:03:01.552 --> 00:03:04.541
+Let's spread the computation across workers.
+
+00:03:04.962 --> 00:03:09.066
+A map function runs independently on each input record.
+
+00:03:09.291 --> 00:03:11.978
+It discards rejected scans.
+
+00:03:12.202 --> 00:03:16.516
+For every accepted scan it emits a key containing day,
+
+00:03:16.557 --> 00:03:20.214
+exhibit and ticket, along with the value one.
+
+00:03:20.439 --> 00:03:22.446
+Two scans of the same ticket may
+
+00:03:22.446 --> 00:03:24.647
+well start out on different machines.
+
+00:03:24.986 --> 00:03:26.741
+Here's the expensive part.
+
+00:03:26.901 --> 00:03:30.271
+Partition the map output by a hash of the key.
+
+00:03:30.586 --> 00:03:33.983
+Each destination fetches its share from the mappers
+
+00:03:33.983 --> 00:03:39.398
+and groups identical keys together. We call this the shuffle.
+
+00:03:39.623 --> 00:03:43.860
+Both copies of ticket one now arrive at the same reducer,
+
+00:03:43.860 --> 00:03:46.744
+even though they started in separate files.
+
+00:03:47.528 --> 00:03:52.497
+Our first reducer emits one visit for every distinct key.
+
+00:03:53.037 --> 00:03:56.683
+Now change the key. Keep the date and exhibit,
+
+00:03:56.683 --> 00:04:00.721
+drop the ticket, and sum the visits for that group.
+
+00:04:00.945 --> 00:04:04.525
+That second grouping may require another shuffle.
+
+00:04:04.683 --> 00:04:07.596
+We've recovered the answer from our tiny test,
+
+00:04:07.596 --> 00:04:11.188
+and we can explain exactly where duplicates disappear.
+
+00:04:12.168 --> 00:04:15.446
+Here's a common optimization that goes wrong.
+
+00:04:15.986 --> 00:04:19.197
+If each mapper counts distinct tickets locally
+
+00:04:19.238 --> 00:04:23.971
+and you add those counts, ticket one still gets counted twice.
+
+00:04:24.392 --> 00:04:27.631
+Local deduplication can reduce traffic,
+
+00:04:27.631 --> 00:04:30.803
+but you still need global deduplication.
+
+00:04:31.225 --> 00:04:34.476
+After that step, partial sums are safe.
+
+00:04:34.701 --> 00:04:38.333
+We can combine those before moving them across the network.
+
+00:04:39.897 --> 00:04:44.040
+The scanners actually give us exhibit numbers. To print names,
+
+00:04:44.040 --> 00:04:47.567
+we need to join attendance to the catalog on exhibit number.
+
+00:04:47.884 --> 00:04:52.316
+First check that the catalog has one matching row per exhibit
+
+00:04:52.316 --> 00:04:56.003
+for our chosen version. Two rows for the same key
+
+00:04:56.003 --> 00:04:59.529
+could quietly double a total in a later aggregation.
+
+00:05:00.182 --> 00:05:03.592
+If the catalog is small, send a complete copy
+
+00:05:03.592 --> 00:05:07.014
+to each worker and build a local hash table.
+
+00:05:07.173 --> 00:05:11.132
+Then stream attendance rows past it, looking up each name.
+
+00:05:11.225 --> 00:05:13.243
+That's a broadcast join.
+
+00:05:13.468 --> 00:05:17.533
+Size the table as it looks in memory, including overhead.
+
+00:05:17.691 --> 00:05:21.454
+A compressed file can expand quite a bit when decoded.
+
+00:05:21.701 --> 00:05:23.800
+If both inputs are large,
+
+00:05:23.800 --> 00:05:27.273
+partition them the same way on the join key,
+
+00:05:27.367 --> 00:05:32.402
+sort each partition, and walk the two sorted inputs together.
+
+00:05:32.941 --> 00:05:35.025
+That's a sort merge join.
+
+00:05:35.066 --> 00:05:38.644
+Advance the side with the smaller key until there's a match.
+
+00:05:38.870 --> 00:05:40.771
+Watch out for a single key
+
+00:05:40.771 --> 00:05:43.497
+with a huge group of matching records.
+
+00:05:44.931 --> 00:05:47.908
+What if ninety nine workers finish in two minutes
+
+00:05:47.908 --> 00:05:52.197
+and one takes fifteen? Compare input sizes.
+
+00:05:52.197 --> 00:05:56.459
+Say every scanner with a broken exhibit code reports zero.
+
+00:05:56.879 --> 00:05:59.409
+All those records may end up together.
+
+00:05:59.450 --> 00:06:03.356
+Quarantine invalid codes and report their count separately.
+
+00:06:03.778 --> 00:06:05.549
+Adding more workers won't split
+
+00:06:05.549 --> 00:06:08.380
+that single overloaded group automatically.
+
+00:06:09.165 --> 00:06:12.090
+A dataflow engine describes these operations
+
+00:06:12.090 --> 00:06:16.142
+as a graph of dependencies. It can run a filter
+
+00:06:16.142 --> 00:06:20.141
+and a projection together as records pass through memory.
+
+00:06:20.366 --> 00:06:23.958
+A shuffle separates stages that exchange data.
+
+00:06:24.182 --> 00:06:28.786
+At a higher level, a workflow scheduler starts the final report
+
+00:06:28.786 --> 00:06:32.378
+only when both attendance and the catalog snapshot are ready.
+
+00:06:33.942 --> 00:06:36.762
+Suppose a machine dies with intermediate map
+
+00:06:36.762 --> 00:06:40.579
+results on its local disk. The scheduler knows
+
+00:06:40.579 --> 00:06:43.897
+which input partitions produced those results.
+
+00:06:43.897 --> 00:06:48.145
+It can rerun those tasks elsewhere using the same inputs.
+
+00:06:48.304 --> 00:06:52.802
+That history of how a dataset was computed is called lineage.
+
+00:06:52.960 --> 00:06:55.609
+For expensive stages, saving a durable
+
+00:06:55.609 --> 00:06:57.759
+checkpoint can shorten recovery.
+
+00:06:58.544 --> 00:07:01.705
+Now imagine each task emails its result directly
+
+00:07:01.705 --> 00:07:05.257
+to the director. A retry could send it twice.
+
+00:07:05.481 --> 00:07:09.204
+Keep the computation free of irreversible actions.
+
+00:07:09.364 --> 00:07:12.261
+Write attempts to separate locations,
+
+00:07:12.801 --> 00:07:16.353
+select one successful result per partition,
+
+00:07:16.577 --> 00:07:20.026
+then publish a single manifest for the finished run.
+
+00:07:20.446 --> 00:07:22.428
+Handle notification separately
+
+00:07:22.428 --> 00:07:24.551
+with its own duplicate protection.
+
+00:07:26.115 --> 00:07:29.854
+Before switching readers over, run the small fixture,
+
+00:07:29.854 --> 00:07:34.076
+check for missing names, check output keys are unique,
+
+00:07:34.076 --> 00:07:38.772
+and confirm every partition finished. Then update the pointer
+
+00:07:38.772 --> 00:07:42.731
+to the complete report in one atomic operation.
+
+00:07:43.271 --> 00:07:46.838
+If validation fails, visitors to the dashboard can
+
+00:07:46.838 --> 00:07:49.905
+keep using the previous version while you investigate.
+
+00:07:50.690 --> 00:07:53.429
+Let's finish with a change of requirements.
+
+00:07:53.655 --> 00:07:57.626
+The director wants distinct visitors across the whole weekend.
+
+00:07:57.720 --> 00:08:01.404
+Can we add Saturday's two to Sunday's three?
+
+00:08:01.943 --> 00:08:04.971
+Only if no ticket appeared on both days.
+
+00:08:05.288 --> 00:08:09.183
+Go back to the saved inputs, group by weekend,
+
+00:08:09.183 --> 00:08:12.291
+exhibit and ticket, and rerun.
+
+00:08:12.384 --> 00:08:16.055
+That's the payoff of keeping the inputs and the recipe.

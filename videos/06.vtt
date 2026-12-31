@@ -1,0 +1,409 @@
+WEBVTT
+
+00:00:00.140 --> 00:00:02.900
+You book the last window seat on a flight.
+
+00:00:03.007 --> 00:00:05.213
+You get a confirmation number.
+
+00:00:05.453 --> 00:00:08.766
+Two seconds later your friend opens the same flight
+
+00:00:08.766 --> 00:00:12.824
+and buys that exact seat. Both of you have a receipt.
+
+00:00:13.159 --> 00:00:16.961
+Now, if you're the engineer on call, where would you look first?
+
+00:00:17.626 --> 00:00:20.820
+I'd start by looking up your confirmation number.
+
+00:00:21.520 --> 00:00:24.982
+The booking service logged a successful response.
+
+00:00:25.089 --> 00:00:28.400
+But the database we're connected to has no record
+
+00:00:28.400 --> 00:00:32.594
+of your booking. There's one other thing in the logs.
+
+00:00:32.699 --> 00:00:37.582
+In between those two sales, the database switched servers.
+
+00:00:38.704 --> 00:00:41.843
+Let's build a smaller version of that system.
+
+00:00:42.083 --> 00:00:47.693
+One flight, one seat, one database. When you reserve a seat,
+
+00:00:47.693 --> 00:00:50.656
+we change its status from free to taken.
+
+00:00:50.763 --> 00:00:56.142
+We only allow that change if the seat is still free. So even
+
+00:00:56.142 --> 00:00:59.322
+if two people click together, just one should get through.
+
+00:01:00.122 --> 00:01:02.559
+That last condition is important.
+
+00:01:02.664 --> 00:01:06.695
+The check and the change happen in a single database operation.
+
+00:01:07.031 --> 00:01:09.629
+One row changed tells us we won.
+
+00:01:09.965 --> 00:01:12.738
+Zero rows means somebody got there first.
+
+00:01:12.978 --> 00:01:15.320
+So how did we manage to sell it twice?
+
+00:01:15.561 --> 00:01:18.632
+Well, so far we've only talked about one machine.
+
+00:01:18.932 --> 00:01:22.626
+We want the site to keep running when a machine fails.
+
+00:01:22.799 --> 00:01:25.762
+So we put a copy on another server.
+
+00:01:26.327 --> 00:01:30.115
+Keeping copies in step is called replication.
+
+00:01:30.221 --> 00:01:31.978
+In a single leader setup,
+
+00:01:31.978 --> 00:01:35.630
+all bookings go through one server, the leader.
+
+00:01:36.075 --> 00:01:40.970
+The other server, a follower, receives a stream of changes.
+
+00:01:42.362 --> 00:01:45.961
+Think of the changes as lines in a numbered journal.
+
+00:01:46.134 --> 00:01:49.084
+We call this the replication log.
+
+00:01:49.649 --> 00:01:53.072
+Entry one hundred and seven records your reservation.
+
+00:01:53.124 --> 00:01:56.503
+If the follower has applied everything up to one hundred
+
+00:01:56.503 --> 00:02:01.075
+and six, we know exactly where it needs to resume.
+
+00:02:01.808 --> 00:02:03.676
+Here's a practical problem.
+
+00:02:03.849 --> 00:02:07.583
+How do you add a new follower while people are still booking?
+
+00:02:07.757 --> 00:02:10.192
+Take a consistent snapshot,
+
+00:02:10.433 --> 00:02:14.559
+note its position in the log, then copy it across.
+
+00:02:14.664 --> 00:02:18.357
+The new server replays changes after that position.
+
+00:02:18.922 --> 00:02:21.791
+Keep those log entries until it's caught up,
+
+00:02:21.843 --> 00:02:24.548
+or you may have to start the copy again.
+
+00:02:25.579 --> 00:02:29.391
+Back to your flight. Let's slow down the few milliseconds
+
+00:02:29.391 --> 00:02:33.653
+that mattered. The leader saves your booking on its own disk.
+
+00:02:33.987 --> 00:02:37.465
+Five milliseconds later it sends a confirmation.
+
+00:02:37.800 --> 00:02:40.937
+The follower is across the network, and the change
+
+00:02:40.937 --> 00:02:44.738
+won't reach it for another seventy-five milliseconds.
+
+00:02:44.911 --> 00:02:47.712
+This is asynchronous replication.
+
+00:02:47.952 --> 00:02:50.591
+The reply doesn't wait for the copy.
+
+00:02:51.717 --> 00:02:55.677
+Twenty milliseconds in, we lose the leader and its disk.
+
+00:02:55.677 --> 00:02:58.679
+Stop here for a moment. If you had to answer
+
+00:02:58.679 --> 00:03:01.817
+the next booking request using only the follower,
+
+00:03:02.518 --> 00:03:06.140
+what would the seat map show? Remember, the last change
+
+00:03:06.140 --> 00:03:09.698
+that made it across was entry one hundred and six.
+
+00:03:10.431 --> 00:03:13.757
+The answer is free. We promote the follower,
+
+00:03:13.757 --> 00:03:17.153
+meaning we give it permission to accept writes.
+
+00:03:17.325 --> 00:03:20.233
+That's failover. Your friend's reservation now
+
+00:03:20.233 --> 00:03:23.466
+satisfies the very same condition we used earlier.
+
+00:03:23.706 --> 00:03:27.465
+Both updates succeeded against different histories. That
+
+00:03:27.465 --> 00:03:31.605
+explains why our perfectly sensible check couldn't protect us.
+
+00:03:32.338 --> 00:03:35.424
+Let's move one thing. Before sending a receipt,
+
+00:03:35.474 --> 00:03:39.709
+wait until the follower confirms it's safely stored the change.
+
+00:03:39.881 --> 00:03:43.007
+That's synchronous replication to this follower.
+
+00:03:43.113 --> 00:03:45.802
+We can still lose the leader, but if we switch to
+
+00:03:45.802 --> 00:03:49.712
+that confirmed copy, your reservation survives.
+
+00:03:50.048 --> 00:03:54.146
+Of course, now a slow network makes checkout slower too.
+
+00:03:54.758 --> 00:03:58.895
+Here's a subtle trap. Suppose we have two followers,
+
+00:03:58.895 --> 00:04:04.032
+and we only wait for one. B confirms, C is behind.
+
+00:04:04.032 --> 00:04:07.939
+Promoting C can still lose the sale. We need a rule
+
+00:04:07.939 --> 00:04:11.684
+for choosing a sufficiently up-to-date replacement, and we need
+
+00:04:11.684 --> 00:04:15.755
+to stop the old leader accepting bookings if it comes back.
+
+00:04:17.337 --> 00:04:20.908
+Let's run a different experiment. No servers fail.
+
+00:04:20.959 --> 00:04:25.396
+You book the seat, refresh your trips page, and it's empty.
+
+00:04:25.962 --> 00:04:29.895
+A moment later the booking appears. This time the data survived.
+
+00:04:29.895 --> 00:04:34.279
+Your refresh went to a follower that hadn't applied the change.
+
+00:04:34.519 --> 00:04:37.333
+That delay is called replication lag.
+
+00:04:37.891 --> 00:04:41.327
+One solution is to put the log position on the receipt.
+
+00:04:41.662 --> 00:04:43.866
+When your session asks for the booking,
+
+00:04:43.866 --> 00:04:47.434
+it includes that position. A follower at one hundred
+
+00:04:47.434 --> 00:04:51.263
+and six can wait briefly or direct the read to the leader.
+
+00:04:51.504 --> 00:04:54.519
+This gives you read your writes consistency without
+
+00:04:54.519 --> 00:04:57.590
+sending every passenger's search to the leader.
+
+00:04:57.841 --> 00:05:02.156
+Even someone who never books can have a confusing experience.
+
+00:05:02.397 --> 00:05:05.144
+A travel agent sees a reservation appear
+
+00:05:05.250 --> 00:05:09.254
+and then disappear as requests bounce between copies.
+
+00:05:09.590 --> 00:05:12.848
+For monotonic reads, remember the newest position
+
+00:05:12.848 --> 00:05:16.676
+that session has seen and avoid going backwards.
+
+00:05:16.849 --> 00:05:18.822
+That works here because we're comparing
+
+00:05:18.822 --> 00:05:21.245
+positions from the same ordered log.
+
+00:05:22.920 --> 00:05:25.476
+Now suppose our airline has booking
+
+00:05:25.476 --> 00:05:27.858
+offices in Toronto and Tokyo.
+
+00:05:28.423 --> 00:05:32.697
+Each wants to continue selling when the link between them fails.
+
+00:05:33.262 --> 00:05:35.493
+Give both offices a local leader
+
+00:05:35.493 --> 00:05:38.118
+and let them exchange changes later.
+
+00:05:38.561 --> 00:05:42.644
+We've built multi-leader replication. Can you see why
+
+00:05:42.644 --> 00:05:46.067
+that takes us straight back to the original problem?
+
+00:05:46.799 --> 00:05:49.439
+It helps to compare a different feature.
+
+00:05:49.883 --> 00:05:52.100
+You add a meal to your trip on your phone
+
+00:05:52.100 --> 00:05:55.225
+while a colleague adds a bag from a laptop.
+
+00:05:55.790 --> 00:05:59.872
+Both devices worked offline from the same draft. If we're
+
+00:05:59.872 --> 00:06:04.282
+merging a set of independent additions, we can keep both.
+
+00:06:04.455 --> 00:06:08.406
+This is a useful pattern for local-first applications.
+
+00:06:09.206 --> 00:06:12.491
+A seat is different. Picking whichever timestamp
+
+00:06:12.491 --> 00:06:15.941
+is later would quietly cancel somebody's trip.
+
+00:06:16.182 --> 00:06:19.591
+Instead, assign one office authority over each seat.
+
+00:06:19.833 --> 00:06:24.444
+During a network outage, an office can sell its own allocation.
+
+00:06:24.618 --> 00:06:27.757
+If you want a seat owned elsewhere, you may have to wait.
+
+00:06:27.998 --> 00:06:30.731
+The business rule determines what can be merged.
+
+00:06:32.311 --> 00:06:35.150
+For our last experiment, let's store a passenger's
+
+00:06:35.150 --> 00:06:39.625
+mailing address. In a leaderless design,
+
+00:06:39.625 --> 00:06:43.562
+a coordinator can send an update to several replicas directly.
+
+00:06:44.127 --> 00:06:47.306
+Say we have three copies, A, B, and C.
+
+00:06:47.412 --> 00:06:50.538
+We call a write successful when any two confirm.
+
+00:06:50.589 --> 00:06:54.714
+A and B save the new address. C misses it.
+
+00:06:55.272 --> 00:06:59.868
+Now read from B and C. One reply is old.
+
+00:06:59.868 --> 00:07:02.451
+If we can tell which version supersedes the other,
+
+00:07:02.451 --> 00:07:05.939
+we can return the new address and repair C.
+
+00:07:05.939 --> 00:07:09.443
+Try picking any two replicas that both missed the write.
+
+00:07:09.495 --> 00:07:12.268
+You can't. Only one was left out.
+
+00:07:12.442 --> 00:07:15.702
+That's the intuition behind overlapping quorums.
+
+00:07:16.502 --> 00:07:18.776
+Add the write count and the read count.
+
+00:07:19.017 --> 00:07:21.977
+If the sum exceeds the number of replicas,
+
+00:07:21.977 --> 00:07:26.400
+the two sets must intersect, assuming a fixed group.
+
+00:07:26.736 --> 00:07:30.062
+But what happens if two devices independently change
+
+00:07:30.062 --> 00:07:34.201
+the address? An overlap can reveal both versions.
+
+00:07:34.306 --> 00:07:38.203
+It doesn't tell you which address the passenger actually wants.
+
+00:07:39.226 --> 00:07:42.674
+Let's finish by designing the two paths a customer
+
+00:07:42.674 --> 00:07:47.746
+actually uses. A search for flights can read a nearby copy.
+
+00:07:47.851 --> 00:07:51.515
+We can tolerate showing a seat that sold a second ago,
+
+00:07:51.515 --> 00:07:53.734
+provided checkout rechecks it.
+
+00:07:53.976 --> 00:07:57.314
+At checkout we need one authority for that seat,
+
+00:07:57.314 --> 00:08:01.995
+a conditional update, and a durable copy that can take over.
+
+00:08:03.120 --> 00:08:05.809
+Here's the test I'd put in the release checklist.
+
+00:08:05.809 --> 00:08:09.636
+Reserve a seat. The instant the receipt comes back,
+
+00:08:09.636 --> 00:08:13.977
+take the leader offline. Promote an eligible replacement,
+
+00:08:14.029 --> 00:08:16.155
+then try selling that seat again.
+
+00:08:16.395 --> 00:08:18.923
+If the second sale changes zero rows
+
+00:08:18.923 --> 00:08:21.817
+and the first passenger still has a booking,
+
+00:08:21.817 --> 00:08:24.482
+we've protected the promise that mattered.

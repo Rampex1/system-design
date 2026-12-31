@@ -1,0 +1,406 @@
+WEBVTT
+
+00:00:00.140 --> 00:00:03.646
+You find the last copy of a novel at your local library.
+
+00:00:03.646 --> 00:00:06.483
+The app says it's available. At the counter,
+
+00:00:06.483 --> 00:00:10.530
+the librarian tells you somebody borrowed it ten minutes ago.
+
+00:00:10.698 --> 00:00:13.977
+That's frustrating. Now imagine both of you have
+
+00:00:13.977 --> 00:00:17.636
+a confirmed reservation for the very same copy.
+
+00:00:17.804 --> 00:00:21.596
+Those two failures need quite different fixes.
+
+00:00:22.258 --> 00:00:24.947
+We're going to build the library's reservation system
+
+00:00:24.947 --> 00:00:30.159
+around one physical book. Its barcode is C eighty four.
+
+00:00:30.393 --> 00:00:33.329
+We'll see what happens when we split up a database,
+
+00:00:33.659 --> 00:00:37.372
+decide which operations really need coordination,
+
+00:00:37.473 --> 00:00:39.520
+and design a test that tells us
+
+00:00:39.520 --> 00:00:42.710
+if we've ever promised a book we couldn't deliver.
+
+00:00:44.607 --> 00:00:49.029
+Let's start small. All the loans are in one database.
+
+00:00:49.263 --> 00:00:51.994
+When you check out a book it writes a row
+
+00:00:51.994 --> 00:00:54.958
+and updates an index on member number.
+
+00:00:55.192 --> 00:00:59.381
+That index is another representation of the same facts,
+
+00:00:59.381 --> 00:01:01.701
+organized for fast lookup.
+
+00:01:02.031 --> 00:01:05.215
+The database takes responsibility for keeping those
+
+00:01:05.215 --> 00:01:09.516
+two structures consistent when a transaction commits.
+
+00:01:10.513 --> 00:01:14.385
+Now the library network wants typo tolerant search,
+
+00:01:14.487 --> 00:01:19.028
+a fast display at each branch, and daily analytics.
+
+00:01:19.196 --> 00:01:22.480
+We could pick specialized tools for those jobs.
+
+00:01:23.172 --> 00:01:25.559
+Each one is useful on its own.
+
+00:01:25.607 --> 00:01:28.885
+The moment we put them together we've taken on
+
+00:01:28.885 --> 00:01:32.985
+a responsibility the database used to handle internally.
+
+00:01:33.873 --> 00:01:37.627
+Let's try issuing three writes from the checkout service.
+
+00:01:37.861 --> 00:01:42.297
+The database commits, the search request times out,
+
+00:01:42.398 --> 00:01:47.314
+and we never reach the cache. Should we retry everything?
+
+00:01:48.006 --> 00:01:51.029
+Repeating the loan might fail because the book is
+
+00:01:51.029 --> 00:01:54.602
+already checked out. We need a way for the other systems
+
+00:01:54.602 --> 00:01:56.815
+to find out what actually committed.
+
+00:01:57.610 --> 00:02:01.430
+One option is to follow the database's committed change log.
+
+00:02:01.665 --> 00:02:05.908
+Another is to save a descriptive event in an outbox table in
+
+00:02:05.908 --> 00:02:10.182
+the same transaction as the loan, and let a relay publish it.
+
+00:02:10.618 --> 00:02:13.575
+Either way, search and the branch display can consume
+
+00:02:13.575 --> 00:02:17.368
+changes independently and keep track of their progress.
+
+00:02:19.036 --> 00:02:22.308
+Suppose search needs a better ranking algorithm.
+
+00:02:22.355 --> 00:02:25.037
+Take a snapshot at a known position
+
+00:02:25.138 --> 00:02:28.557
+and use a batch job to build a second index.
+
+00:02:28.792 --> 00:02:31.863
+While it builds, loans keep coming in.
+
+00:02:32.419 --> 00:02:36.406
+Replay changes after the snapshot into that second index.
+
+00:02:36.406 --> 00:02:38.285
+Check it against the old one,
+
+00:02:38.333 --> 00:02:40.909
+then switch readers when it's caught up.
+
+00:02:41.159 --> 00:02:43.560
+Here's the nice property we're aiming for.
+
+00:02:43.795 --> 00:02:46.619
+If we stop at the same point in history,
+
+00:02:46.619 --> 00:02:49.898
+a fresh rebuild and the continuously updated
+
+00:02:49.898 --> 00:02:52.700
+view should agree on which copies are available.
+
+00:02:52.935 --> 00:02:55.523
+Sharing the transformation rules helps.
+
+00:02:55.692 --> 00:02:58.944
+A separate check using the original loan records helps
+
+00:02:58.944 --> 00:03:02.763
+catch mistakes that both implementations might share.
+
+00:03:03.557 --> 00:03:05.878
+Go back to our two complaints.
+
+00:03:05.980 --> 00:03:08.702
+The first is a timeliness problem.
+
+00:03:08.937 --> 00:03:12.797
+Search is behind, but it might catch up on its own.
+
+00:03:13.032 --> 00:03:15.366
+The second is an integrity problem.
+
+00:03:15.694 --> 00:03:18.966
+Waiting ten more minutes won't honor both promises.
+
+00:03:19.134 --> 00:03:21.756
+We should design the reservation decision
+
+00:03:21.756 --> 00:03:25.175
+so an out of date display can't authorize a loan.
+
+00:03:26.843 --> 00:03:30.470
+Maya presses reserve. The server records her hold,
+
+00:03:30.470 --> 00:03:34.583
+but the train enters a tunnel and her phone loses the reply.
+
+00:03:34.752 --> 00:03:38.304
+The server processed one request successfully.
+
+00:03:38.633 --> 00:03:41.770
+The phone thinks it still has work to do.
+
+00:03:41.871 --> 00:03:45.377
+How could we make the effect of that entire interaction
+
+00:03:45.377 --> 00:03:50.159
+happen exactly once, even if messages travel twice?
+
+00:03:51.049 --> 00:03:54.895
+Generate an identifier when Maya first taps reserve.
+
+00:03:55.130 --> 00:03:58.227
+Save it on the phone so a restart won't lose it.
+
+00:03:58.462 --> 00:04:02.402
+Send the same identifier on every retry of that action.
+
+00:04:02.730 --> 00:04:05.260
+If the server generates a fresh identifier
+
+00:04:05.260 --> 00:04:08.204
+for each incoming call, we've already lost
+
+00:04:08.204 --> 00:04:11.636
+the information we need to recognize the retry.
+
+00:04:12.524 --> 00:04:16.271
+At the server, use a unique key scoped to Maya
+
+00:04:16.271 --> 00:04:20.098
+and the request number. Record the original input
+
+00:04:20.098 --> 00:04:23.155
+and the outcome atomically with the reservation.
+
+00:04:23.591 --> 00:04:26.942
+Concurrent retries must converge on that result.
+
+00:04:27.110 --> 00:04:29.224
+If someone reuses the identifier
+
+00:04:29.224 --> 00:04:31.372
+with different input, reject it.
+
+00:04:31.700 --> 00:04:35.439
+Keep the record for at least the supported retry period.
+
+00:04:36.436 --> 00:04:38.616
+Now follow the confirmation text.
+
+00:04:38.616 --> 00:04:41.084
+The notification worker sends it,
+
+00:04:41.186 --> 00:04:43.921
+then crashes before recording success.
+
+00:04:44.250 --> 00:04:47.863
+A guarantee inside our stream processor can't
+
+00:04:47.863 --> 00:04:50.358
+settle what happened at the phone company.
+
+00:04:50.915 --> 00:04:53.591
+If the provider supports deduplication,
+
+00:04:53.591 --> 00:04:56.407
+pass a stable notification identifier.
+
+00:04:56.964 --> 00:04:59.680
+Otherwise make the possibility of duplicates
+
+00:04:59.680 --> 00:05:03.017
+or missed messages explicit in the design.
+
+00:05:04.914 --> 00:05:07.823
+So far we've handled one person retrying.
+
+00:05:07.871 --> 00:05:10.807
+What if two different people want the same book?
+
+00:05:11.244 --> 00:05:14.433
+Distinct request identifiers won't stop that.
+
+00:05:14.669 --> 00:05:17.091
+We need a rule that says there can be at most one
+
+00:05:17.091 --> 00:05:20.678
+active hold per copy. Let's implement that rule
+
+00:05:20.678 --> 00:05:24.497
+with an ordered stream of commands keyed by barcode.
+
+00:05:24.742 --> 00:05:27.343
+Read the commands for this copy in order.
+
+00:05:27.779 --> 00:05:31.745
+At position sixty one Maya asks and we accept.
+
+00:05:31.914 --> 00:05:36.108
+At sixty two Luis asks and we decline.
+
+00:05:36.344 --> 00:05:40.604
+After Maya releases it, Luis makes a new request and succeeds.
+
+00:05:40.840 --> 00:05:43.240
+A command is a proposal.
+
+00:05:43.677 --> 00:05:48.072
+Only the resulting acceptance counts as a confirmed reservation.
+
+00:05:48.960 --> 00:05:51.824
+That little example assumes all commands
+
+00:05:51.824 --> 00:05:54.808
+for the same copy reach the same partition,
+
+00:05:54.808 --> 00:05:58.119
+with one authoritative processor at a time.
+
+00:05:58.354 --> 00:06:01.418
+During recovery we have to prevent an old worker from
+
+00:06:01.418 --> 00:06:06.215
+publishing conflicting decisions, restore state consistently,
+
+00:06:06.316 --> 00:06:09.774
+and make each decision durable before confirming it.
+
+00:06:10.010 --> 00:06:12.999
+A log by itself doesn't enforce the rule.
+
+00:06:13.661 --> 00:06:16.859
+Try adding another rule. Each person may have at
+
+00:06:16.859 --> 00:06:21.628
+most five reservations. Maya already has four.
+
+00:06:21.958 --> 00:06:25.335
+She asks for two different books at different branches.
+
+00:06:25.570 --> 00:06:28.653
+Each copy processor sees a free book.
+
+00:06:28.889 --> 00:06:32.816
+Can either one safely decide whether Maya still has room?
+
+00:06:33.050 --> 00:06:36.923
+The information is now split across two different keys.
+
+00:06:37.718 --> 00:06:42.228
+For a small library, one database transaction across the member
+
+00:06:42.228 --> 00:06:45.794
+and copy records may be the simplest answer.
+
+00:06:46.029 --> 00:06:49.829
+If we split those services, we could reserve a unit
+
+00:06:49.829 --> 00:06:53.716
+of member capacity first, then attempt the hold.
+
+00:06:54.272 --> 00:06:57.690
+That requires recovery for abandoned attempts,
+
+00:06:57.791 --> 00:07:02.172
+safe retries, and a way to release unused capacity.
+
+00:07:03.842 --> 00:07:06.571
+What should Maya see while the request travels through
+
+00:07:06.571 --> 00:07:11.167
+the system? Show pending until there's a durable decision.
+
+00:07:11.268 --> 00:07:14.513
+Once confirmed, show her receipt directly.
+
+00:07:14.747 --> 00:07:18.106
+You can carry the decision position back to the app
+
+00:07:18.106 --> 00:07:20.587
+and wait for the relevant view to reach it
+
+00:07:20.689 --> 00:07:23.639
+before relying on that view for her next read.
+
+00:07:25.214 --> 00:07:27.708
+Here's a quick production exercise.
+
+00:07:27.876 --> 00:07:31.771
+At a common cutoff, compare active holds with the availability
+
+00:07:31.771 --> 00:07:35.082
+view for copies with no other restrictions.
+
+00:07:35.638 --> 00:07:40.541
+One held copy shows free. Another has two active holds.
+
+00:07:40.590 --> 00:07:44.021
+The first suggests a broken view if it's caught up.
+
+00:07:44.256 --> 00:07:48.704
+The second breaks our underlying rule even if search says held.
+
+00:07:49.701 --> 00:07:52.825
+Repair the view by replaying trusted history.
+
+00:07:52.993 --> 00:07:56.250
+For conflicting holds, preserve the evidence,
+
+00:07:56.351 --> 00:08:01.777
+find the affected members and resolve the promises explicitly.
+
+00:08:02.105 --> 00:08:04.948
+That's the design habit to take away.
+
+00:08:05.504 --> 00:08:08.359
+Identify the authoritative decision,
+
+00:08:08.408 --> 00:08:12.173
+follow its effects all the way to the person using the system,
+
+00:08:12.276 --> 00:08:15.305
+and make the result independently checkable.

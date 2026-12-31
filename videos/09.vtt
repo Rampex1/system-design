@@ -1,0 +1,373 @@
+WEBVTT
+
+00:00:00.140 --> 00:00:03.773
+You click print in a warehouse application.
+
+00:00:04.173 --> 00:00:08.387
+After a few seconds it tells you the printer is offline.
+
+00:00:08.684 --> 00:00:12.255
+You press retry. Two shipping labels slide
+
+00:00:12.255 --> 00:00:14.758
+out of the printer, one after the other.
+
+00:00:14.905 --> 00:00:18.941
+If the printer was offline, how did the first label get there?
+
+00:00:19.722 --> 00:00:23.251
+Let's turn this into an engineering investigation.
+
+00:00:23.473 --> 00:00:26.599
+We'll follow a request across a network,
+
+00:00:26.599 --> 00:00:29.546
+choose a deadline, and then deal with two machines
+
+00:00:29.546 --> 00:00:31.871
+that both believe they're in charge.
+
+00:00:32.165 --> 00:00:36.021
+Along the way we'll see why a machine can be working
+
+00:00:36.021 --> 00:00:40.324
+perfectly and still look dead to its neighbors.
+
+00:00:42.064 --> 00:00:45.639
+On a good day, the station sends job eighty-one.
+
+00:00:45.935 --> 00:00:48.109
+The print service queues it,
+
+00:00:48.196 --> 00:00:51.846
+the device prints, and a reply comes back.
+
+00:00:52.141 --> 00:00:55.731
+The station can now move to the next parcel.
+
+00:00:56.250 --> 00:00:59.631
+Notice that we defined what done means.
+
+00:00:59.777 --> 00:01:02.427
+A reply sent when the job is merely
+
+00:01:02.427 --> 00:01:05.287
+queued would promise something different.
+
+00:01:06.142 --> 00:01:09.822
+Pull the network cable before the request arrives.
+
+00:01:10.117 --> 00:01:14.909
+Nothing prints. Now imagine pulling it just after the label
+
+00:01:14.909 --> 00:01:20.599
+comes out, before the reply gets back. The label exists.
+
+00:01:20.745 --> 00:01:25.524
+From the station's point of view, both histories are identical.
+
+00:01:25.672 --> 00:01:30.199
+There's a request in its log and no matching answer.
+
+00:01:30.905 --> 00:01:33.572
+We don't even need a broken cable.
+
+00:01:33.793 --> 00:01:36.861
+A busy switch can queue packets.
+
+00:01:37.007 --> 00:01:40.061
+The service can run short of workers.
+
+00:01:40.283 --> 00:01:45.331
+A runtime might pause the process while it reclaims memory.
+
+00:01:45.850 --> 00:01:48.679
+Or the whole server could lose power.
+
+00:01:49.482 --> 00:01:52.964
+That's partial failure. One part of the system
+
+00:01:52.964 --> 00:01:56.643
+stops responding while the rest continues.
+
+00:01:57.721 --> 00:02:00.746
+Does a reliable connection solve this?
+
+00:02:00.892 --> 00:02:03.169
+A transport acknowledgment can tell us
+
+00:02:03.169 --> 00:02:06.699
+that bytes reached the receiving network stack.
+
+00:02:06.994 --> 00:02:09.302
+It doesn't tell us whether an application
+
+00:02:09.302 --> 00:02:13.055
+committed a record or a printer produced paper.
+
+00:02:13.574 --> 00:02:16.506
+We need an application-level contract,
+
+00:02:16.506 --> 00:02:19.828
+and even its reply can be delayed or lost.
+
+00:02:21.687 --> 00:02:24.681
+How long should we wait before we give up?
+
+00:02:25.200 --> 00:02:28.029
+Here are measurements from a healthy day.
+
+00:02:28.682 --> 00:02:32.510
+Half the replies arrived within forty milliseconds.
+
+00:02:32.731 --> 00:02:35.770
+Five percent took over a hundred and twenty.
+
+00:02:35.991 --> 00:02:40.470
+Some took several seconds. A fifty millisecond timeout
+
+00:02:40.470 --> 00:02:44.625
+would turn a lot of healthy jobs into apparent failures.
+
+00:02:44.869 --> 00:02:48.204
+Suppose one percent of a hundred thousand requests
+
+00:02:48.204 --> 00:02:51.938
+exceed our deadline. A thousand times a day,
+
+00:02:51.938 --> 00:02:55.365
+the application now has to make a choice.
+
+00:02:55.660 --> 00:02:58.488
+If we immediately resend every one,
+
+00:02:58.488 --> 00:03:02.209
+the extra traffic lands precisely when the system
+
+00:03:02.209 --> 00:03:06.215
+may be struggling to keep up with its original work.
+
+00:03:07.175 --> 00:03:12.548
+Set a budget for the entire operation. For a safe retry,
+
+00:03:12.548 --> 00:03:15.661
+leave room in that budget for a second attempt.
+
+00:03:15.957 --> 00:03:20.020
+Increase the wait between attempts and add a little randomness,
+
+00:03:20.020 --> 00:03:24.994
+called jitter, so thousands of clients don't return together.
+
+00:03:25.289 --> 00:03:29.548
+For a physical action, we need a stronger plan.
+
+00:03:30.762 --> 00:03:34.544
+Save the job identifier before the first attempt.
+
+00:03:34.840 --> 00:03:38.847
+Have the service remember which identifiers it accepted
+
+00:03:38.874 --> 00:03:43.178
+and return the existing job status on a retry.
+
+00:03:43.398 --> 00:03:47.328
+There's still a difficult gap if the printer prints
+
+00:03:47.328 --> 00:03:50.724
+and then crashes before recording success.
+
+00:03:51.124 --> 00:03:53.862
+A device that remembers job identifiers
+
+00:03:53.862 --> 00:03:58.940
+or a human reconciliation step can close that gap.
+
+00:04:00.933 --> 00:04:03.897
+Look at a different part of the station software.
+
+00:04:03.984 --> 00:04:07.932
+We start a timer by reading the current time of day.
+
+00:04:08.152 --> 00:04:10.221
+A moment later the machine corrects
+
+00:04:10.221 --> 00:04:13.677
+its wall clock backwards by two seconds.
+
+00:04:13.971 --> 00:04:17.083
+Subtract our original start time and suddenly we've
+
+00:04:17.083 --> 00:04:20.285
+measured a request that finished before it began.
+
+00:04:21.140 --> 00:04:24.653
+For elapsed time, use a monotonic clock provided
+
+00:04:24.653 --> 00:04:27.883
+by the operating system. Its readings don't
+
+00:04:27.883 --> 00:04:31.206
+run backwards when the wall clock is corrected.
+
+00:04:31.501 --> 00:04:34.525
+Subtract two readings taken on that machine.
+
+00:04:34.924 --> 00:04:39.688
+The starting point may be arbitrary, so don't send the raw value
+
+00:04:39.688 --> 00:04:42.472
+to another host and compare their counters.
+
+00:04:43.329 --> 00:04:46.977
+Now two offices edit a shipping address.
+
+00:04:47.497 --> 00:04:51.293
+Office B accepts the second edit sixty milliseconds
+
+00:04:51.293 --> 00:04:56.236
+after the first, but its clock is ninety milliseconds slow.
+
+00:04:56.531 --> 00:04:58.885
+Its timestamp is smaller.
+
+00:04:59.404 --> 00:05:04.482
+If we keep the largest timestamp, the old address wins.
+
+00:05:04.882 --> 00:05:08.067
+Synchronizing clocks reduces the risk,
+
+00:05:08.067 --> 00:05:11.627
+but we need to know the remaining uncertainty.
+
+00:05:13.262 --> 00:05:17.269
+Let's give a worker exclusive access to the print queue.
+
+00:05:17.489 --> 00:05:19.484
+A lock service grants permission
+
+00:05:19.484 --> 00:05:22.463
+for a limited time, called a lease.
+
+00:05:22.684 --> 00:05:26.510
+We use an expiration so that if the worker disappears,
+
+00:05:26.510 --> 00:05:30.649
+another one can take over. That sounds simple.
+
+00:05:30.871 --> 00:05:35.488
+Now pause the first worker right before it updates the queue.
+
+00:05:35.728 --> 00:05:40.910
+Worker A pauses for fourteen seconds. Its lease expires.
+
+00:05:41.131 --> 00:05:45.540
+Worker B gets a fresh lease and updates the queue.
+
+00:05:45.760 --> 00:05:49.260
+Then A wakes up and sends its old update.
+
+00:05:49.406 --> 00:05:53.636
+Checking the clock just before sending isn't sufficient.
+
+00:05:53.858 --> 00:05:58.668
+The pause could happen between that very check and the send.
+
+00:06:00.029 --> 00:06:03.633
+Issue an increasing number with every lease.
+
+00:06:03.779 --> 00:06:05.837
+That's a fencing token.
+
+00:06:06.355 --> 00:06:09.689
+Storage remembers the largest token it accepted
+
+00:06:09.689 --> 00:06:14.202
+for this resource. Once it has seen thirty-four,
+
+00:06:14.229 --> 00:06:17.432
+it rejects a write carrying thirty-three.
+
+00:06:17.727 --> 00:06:21.420
+The comparison and write must happen together.
+
+00:06:21.716 --> 00:06:27.152
+If the destination ignores tokens, the protection disappears.
+
+00:06:28.787 --> 00:06:33.493
+The old worker's belief isn't enough to establish ownership.
+
+00:06:33.640 --> 00:06:37.242
+A replicated lock service can require a majority
+
+00:06:37.242 --> 00:06:40.414
+to agree before it grants another lease.
+
+00:06:40.636 --> 00:06:45.654
+In a group of five, any two groups of three share a member.
+
+00:06:45.800 --> 00:06:49.596
+A suitable agreement protocol uses that overlap
+
+00:06:49.596 --> 00:06:52.545
+to protect the sequence of decisions.
+
+00:06:53.505 --> 00:06:56.333
+We've assumed that machines follow the protocol
+
+00:06:56.333 --> 00:06:59.268
+even if they crash or run slowly.
+
+00:06:59.562 --> 00:07:03.807
+A participant that deliberately sends conflicting statements
+
+00:07:04.102 --> 00:07:09.582
+belongs to a different model, often called Byzantine failure.
+
+00:07:10.234 --> 00:07:14.182
+Ordinary crash tolerance doesn't automatically cover that.
+
+00:07:14.477 --> 00:07:17.127
+Write your assumptions down before deciding
+
+00:07:17.127 --> 00:07:19.539
+what your algorithm guarantees.
+
+00:07:21.176 --> 00:07:24.660
+How would you test a bug that happens once a month?
+
+00:07:24.956 --> 00:07:29.304
+Introduce a pause at that exact point in a simulation.
+
+00:07:29.451 --> 00:07:33.249
+Advance time, hand the lease to another worker,
+
+00:07:33.336 --> 00:07:37.238
+commit its update and release the paused process.
+
+00:07:37.891 --> 00:07:40.929
+Repeat with randomized message delays.
+
+00:07:40.956 --> 00:07:45.633
+Save the failing schedule so you can replay it after a fix.
+
+00:07:46.711 --> 00:07:50.747
+Back at the packing station, I'd change the error message.
+
+00:07:50.968 --> 00:07:54.436
+Instead of declaring that the printer is offline,
+
+00:07:54.436 --> 00:07:57.386
+say that job eighty-one hasn't been confirmed.
+
+00:07:57.784 --> 00:08:00.183
+Offer to look up its status.
+
+00:08:00.405 --> 00:08:04.783
+That small change reflects the most useful lesson here.
+
+00:08:05.301 --> 00:08:08.532
+Make the next action safe in every history
+
+00:08:08.532 --> 00:08:11.377
+that still fits what you've observed.

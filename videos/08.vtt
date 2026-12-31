@@ -1,0 +1,385 @@
+WEBVTT
+
+00:00:00.140 --> 00:00:01.939
+It's Friday afternoon.
+
+00:00:02.215 --> 00:00:06.175
+Two support engineers each check the night shift calendar.
+
+00:00:06.451 --> 00:00:09.014
+Both see that a colleague is available.
+
+00:00:09.147 --> 00:00:11.264
+Both take the evening off.
+
+00:00:11.264 --> 00:00:15.758
+At midnight a server fails, and nobody gets the page.
+
+00:00:16.034 --> 00:00:20.513
+The database team says every change was inside a transaction.
+
+00:00:20.645 --> 00:00:23.035
+How can that possibly happen?
+
+00:00:24.087 --> 00:00:27.615
+Let's state our rule before we touch the database.
+
+00:00:27.819 --> 00:00:31.376
+Every shift must have at least one person on call.
+
+00:00:31.451 --> 00:00:35.468
+Either engineer can leave, provided the other stays.
+
+00:00:35.745 --> 00:00:39.705
+We'll use this small example to separate some guarantees
+
+00:00:39.837 --> 00:00:44.648
+that tend to get bundled together under one word, transaction.
+
+00:00:46.480 --> 00:00:50.036
+Suppose Ana arranges for Chris to replace her.
+
+00:00:50.242 --> 00:00:54.274
+We need to remove Ana's assignment and create Chris's.
+
+00:00:54.478 --> 00:00:57.400
+Put both changes into a transaction.
+
+00:00:57.676 --> 00:01:01.074
+If we commit, they take effect together.
+
+00:01:01.207 --> 00:01:04.518
+If we abort, neither should take effect.
+
+00:01:04.896 --> 00:01:09.029
+This all or nothing property is called atomicity.
+
+00:01:10.211 --> 00:01:13.192
+Let's deliberately break the second statement.
+
+00:01:13.468 --> 00:01:16.609
+We've accidentally used an assignment identifier
+
+00:01:16.609 --> 00:01:21.175
+that already exists. The database rejects the insert.
+
+00:01:21.191 --> 00:01:23.541
+Roll back the transaction and Ana's
+
+00:01:23.541 --> 00:01:26.290
+original assignment is still there.
+
+00:01:26.567 --> 00:01:29.203
+Without that boundary, the delete might already
+
+00:01:29.203 --> 00:01:32.803
+have become permanent by the time the error arrived.
+
+00:01:33.567 --> 00:01:36.908
+These are the four letters in A C I D.
+
+00:01:37.530 --> 00:01:41.346
+Consistency here means preserving the rules of your data.
+
+00:01:41.478 --> 00:01:44.516
+The engine can enforce some rules directly,
+
+00:01:44.591 --> 00:01:46.765
+like a unique identifier.
+
+00:01:47.387 --> 00:01:51.405
+You still have to express the scheduling rule correctly.
+
+00:01:52.027 --> 00:01:54.937
+Durability concerns committed work surviving
+
+00:01:54.937 --> 00:01:58.220
+the failures covered by your storage configuration.
+
+00:01:59.273 --> 00:02:02.615
+One important boundary. Suppose we email Chris
+
+00:02:02.615 --> 00:02:04.976
+before the transaction commits.
+
+00:02:05.353 --> 00:02:09.141
+Rolling back a row won't pull an email out of an inbox.
+
+00:02:09.215 --> 00:02:12.470
+A common solution is to store an instruction
+
+00:02:12.602 --> 00:02:16.953
+to send the email in the same transaction, then have a worker
+
+00:02:16.953 --> 00:02:20.683
+deliver committed instructions with duplicate protection.
+
+00:02:22.514 --> 00:02:25.581
+Now open two database sessions.
+
+00:02:25.714 --> 00:02:29.962
+Leave the first one sitting inside an unfinished transaction.
+
+00:02:30.166 --> 00:02:32.916
+Ask the second to read the calendar.
+
+00:02:33.538 --> 00:02:37.455
+If it can see Ana disappear before we commit,
+
+00:02:37.530 --> 00:02:39.749
+that's called a dirty read. It could make
+
+00:02:39.749 --> 00:02:44.098
+a decision based on a change that gets rolled back.
+
+00:02:44.339 --> 00:02:46.212
+At read committed, the second
+
+00:02:46.212 --> 00:02:48.977
+session sees only committed changes.
+
+00:02:49.181 --> 00:02:53.414
+Ask twice, though, and you might get different answers.
+
+00:02:53.546 --> 00:02:56.340
+The first query sees Ana and Ben.
+
+00:02:56.472 --> 00:03:01.888
+Ana's removal commits. The second query sees only Ben.
+
+00:03:02.510 --> 00:03:06.571
+Both statements were accurate at the time each ran.
+
+00:03:07.147 --> 00:03:11.831
+Here's another problem. Both sessions read ten hours,
+
+00:03:11.831 --> 00:03:16.037
+add one in application code, then save eleven.
+
+00:03:16.659 --> 00:03:19.135
+Nobody read uncommitted data.
+
+00:03:19.151 --> 00:03:22.765
+But one update has effectively vanished.
+
+00:03:22.971 --> 00:03:27.307
+For a counter, ask the database to increment the current value
+
+00:03:27.307 --> 00:03:32.968
+in a single update, or detect a version conflict and retry.
+
+00:03:34.801 --> 00:03:39.668
+Let's build a report. Ana and Ben each have four hours.
+
+00:03:39.800 --> 00:03:41.973
+We read Ana's four.
+
+00:03:41.991 --> 00:03:46.671
+Someone transfers one hour from Ana to Ben, atomically.
+
+00:03:46.803 --> 00:03:51.256
+Then we read Ben's five. Our report says nine hours,
+
+00:03:51.256 --> 00:03:53.675
+even though the total was always eight.
+
+00:03:53.951 --> 00:03:57.104
+This mixed view is called read skew.
+
+00:03:57.739 --> 00:04:03.171
+A snapshot solves that report problem. Choose a consistent view
+
+00:04:03.171 --> 00:04:07.420
+when the transaction begins and keep reading from it.
+
+00:04:07.796 --> 00:04:11.817
+Other people can continue working. A common way
+
+00:04:11.817 --> 00:04:16.598
+to implement this is multi-version concurrency control.
+
+00:04:17.091 --> 00:04:19.684
+Updating a row creates a new version,
+
+00:04:19.684 --> 00:04:23.888
+while an earlier version remains available to existing readers.
+
+00:04:24.726 --> 00:04:27.720
+Our report sees four plus four.
+
+00:04:27.795 --> 00:04:32.244
+A new report after the transfer sees three plus five.
+
+00:04:32.521 --> 00:04:34.463
+Both totals are correct.
+
+00:04:34.481 --> 00:04:38.557
+Keeping every old version forever would get expensive,
+
+00:04:38.689 --> 00:04:43.226
+so the database eventually cleans up versions no reader needs.
+
+00:04:43.502 --> 00:04:46.612
+One very long report can delay that cleanup.
+
+00:04:48.445 --> 00:04:50.819
+Now we can solve the opening puzzle.
+
+00:04:51.096 --> 00:04:55.560
+Each engineer has a consistent snapshot showing two people.
+
+00:04:55.836 --> 00:05:00.099
+Ana removes her own row. Ben removes his.
+
+00:05:00.117 --> 00:05:03.285
+They updated different rows, so a check for two writers
+
+00:05:03.285 --> 00:05:06.194
+touching the same row doesn't catch the problem.
+
+00:05:06.572 --> 00:05:11.079
+Both commit. This anomaly is called write skew.
+
+00:05:12.131 --> 00:05:14.709
+Run the decisions one at a time.
+
+00:05:14.841 --> 00:05:19.695
+If Ana goes first, Ben counts one and has to stay.
+
+00:05:19.970 --> 00:05:22.994
+Reverse the order and Ana stays.
+
+00:05:23.271 --> 00:05:26.756
+No sequential execution lets both leave.
+
+00:05:27.031 --> 00:05:31.023
+Serializable isolation requires a result equivalent
+
+00:05:31.023 --> 00:05:34.695
+to some sequential execution of those transactions.
+
+00:05:35.072 --> 00:05:37.693
+That rules out our empty calendar.
+
+00:05:38.721 --> 00:05:40.880
+Here's a practical fix.
+
+00:05:40.955 --> 00:05:44.050
+Give Friday's shift its own permanent row.
+
+00:05:44.672 --> 00:05:49.396
+Every operation that changes coverage first locks that same row.
+
+00:05:49.528 --> 00:05:53.218
+Then, with a fresh read under read committed,
+
+00:05:53.218 --> 00:05:58.431
+check the current assignments. The second editor has to wait.
+
+00:05:58.563 --> 00:06:03.605
+It's important that every editing path follows the same rule.
+
+00:06:04.368 --> 00:06:08.029
+A locking system can prevent conflicting operations
+
+00:06:08.029 --> 00:06:10.764
+from proceeding at the same time.
+
+00:06:11.141 --> 00:06:15.118
+With serializable snapshot isolation the database can
+
+00:06:15.118 --> 00:06:19.772
+instead track dependencies and abort a transaction
+
+00:06:19.772 --> 00:06:22.191
+when it detects a dangerous pattern.
+
+00:06:22.467 --> 00:06:25.926
+Your code needs to retry the whole decision,
+
+00:06:25.926 --> 00:06:28.142
+including the original count.
+
+00:06:28.418 --> 00:06:32.134
+Retrying just the final delete would repeat the mistake.
+
+00:06:32.970 --> 00:06:37.192
+Consider an empty meeting room. Two people both find no
+
+00:06:37.192 --> 00:06:41.195
+overlapping reservation and insert different bookings.
+
+00:06:41.572 --> 00:06:46.153
+Locking just the rows returned by the search may lock nothing.
+
+00:06:46.530 --> 00:06:49.280
+A new matching row is called a phantom.
+
+00:06:49.484 --> 00:06:54.553
+A database constraint for overlaps, locking the room itself,
+
+00:06:54.685 --> 00:06:59.942
+or suitable serializable execution can protect that decision.
+
+00:07:01.560 --> 00:07:05.404
+What if calendars and payroll use separate databases?
+
+00:07:05.680 --> 00:07:09.109
+Two-phase commit can coordinate an atomic outcome
+
+00:07:09.109 --> 00:07:13.548
+when both support it. First ask each participant
+
+00:07:13.548 --> 00:07:16.484
+to prepare and make a durable promise.
+
+00:07:16.689 --> 00:07:19.874
+If everyone agrees, the coordinator records a commit
+
+00:07:19.874 --> 00:07:23.776
+decision and tells each participant to finish.
+
+00:07:24.052 --> 00:07:26.701
+A negative vote prevents commitment.
+
+00:07:27.393 --> 00:07:30.722
+A prepared participant may have to hold resources
+
+00:07:30.722 --> 00:07:33.904
+while it waits to learn the decision after a failure.
+
+00:07:34.181 --> 00:07:37.667
+That's one reason to keep a rule inside a single database
+
+00:07:37.667 --> 00:07:41.671
+when practical. And watch out for the similar names.
+
+00:07:42.293 --> 00:07:45.014
+Two-phase commit coordinates an outcome.
+
+00:07:45.291 --> 00:07:48.861
+Two-phase locking is a technique for isolation.
+
+00:07:50.694 --> 00:07:52.824
+Here's how I'd test our calendar.
+
+00:07:53.028 --> 00:07:55.230
+Create a shift with two people.
+
+00:07:55.506 --> 00:08:00.000
+Launch both requests together and give them time to overlap.
+
+00:08:00.276 --> 00:08:02.553
+Let blocked requests continue
+
+00:08:02.553 --> 00:08:05.836
+and retry any serialization failures.
+
+00:08:05.968 --> 00:08:09.712
+Check the final roster, not just the return codes.
+
+00:08:09.845 --> 00:08:12.381
+If somebody is still on duty,
+
+00:08:12.381 --> 00:08:15.491
+we've protected the actual business rule.
