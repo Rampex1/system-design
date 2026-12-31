@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.369
+Read this timeline from left to right.
+
+00:00:02.369 --> 00:00:06.792
+You save version two, then refresh. Replica B still
+
+00:00:06.792 --> 00:00:10.470
+returns version one because replication is delayed.
+
+00:00:10.634 --> 00:00:14.023
+Route your profile read to the leader after editing.
+
+00:00:14.117 --> 00:00:15.859
+Now you see your own change,
+
+00:00:15.859 --> 00:00:18.446
+even while the other replicas catch up.
+
+00:00:18.680 --> 00:00:22.465
+Here's a second surprise. One replica shows a new comment,
+
+00:00:22.465 --> 00:00:25.076
+then another returns an older view.
+
+00:00:25.240 --> 00:00:27.955
+Your session seems to travel backwards.
+
+00:00:27.992 --> 00:00:30.881
+Stay on one replica as it advances.
+
+00:00:30.917 --> 00:00:33.121
+That gives monotonic reads here.
+
+00:00:33.158 --> 00:00:36.709
+You may still be behind, but you won't go backwards.

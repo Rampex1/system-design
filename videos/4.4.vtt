@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.516
+Suppose we only want total units sold. In row storage,
+
+00:00:04.516 --> 00:00:08.497
+quantities sit beside unrelated prices and dates.
+
+00:00:08.534 --> 00:00:11.179
+Every highlighted page must be read.
+
+00:00:11.274 --> 00:00:13.805
+Now store each column separately.
+
+00:00:13.805 --> 00:00:16.835
+The same sum reads only the quantity pages,
+
+00:00:16.835 --> 00:00:19.364
+skipping the other columns entirely.
+
+00:00:19.598 --> 00:00:23.882
+Reverse the question. To display sale number five, the column
+
+00:00:23.882 --> 00:00:27.771
+store has to visit five separate files for one record.
+
+00:00:27.771 --> 00:00:31.821
+With rows together, that lookup touches very few pages.
+
+00:00:31.916 --> 00:00:33.739
+Choose a layout by counting what
+
+00:00:33.739 --> 00:00:36.988
+each common query actually needs to read.

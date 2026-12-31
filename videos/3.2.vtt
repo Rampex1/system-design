@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.460
+What's this employee's team called?
+
+00:00:02.555 --> 00:00:05.701
+With the team name copied into each employee record,
+
+00:00:05.701 --> 00:00:07.814
+one lookup gives us the answer.
+
+00:00:07.814 --> 00:00:11.388
+Watch what happens when a rename crashes midway.
+
+00:00:11.553 --> 00:00:13.851
+Some employees still have the old name.
+
+00:00:13.851 --> 00:00:17.367
+A single fact now has conflicting answers.
+
+00:00:17.532 --> 00:00:20.945
+Give the team its own row and store only its ID
+
+00:00:20.945 --> 00:00:25.843
+with each employee. Renaming the team now changes one record.
+
+00:00:25.937 --> 00:00:30.104
+To display the name, join the employee to the team by ID.
+
+00:00:30.198 --> 00:00:34.341
+We traded a little read work for simpler, safer updates.

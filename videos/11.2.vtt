@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.355
+We want a count for each color.
+
+00:00:02.449 --> 00:00:05.491
+Three map tasks work independently on different pieces
+
+00:00:05.491 --> 00:00:08.926
+of the input, emitting a color and a count of one.
+
+00:00:08.963 --> 00:00:10.853
+Follow the red records.
+
+00:00:11.017 --> 00:00:13.769
+They started in different places, but the shuffle
+
+00:00:13.769 --> 00:00:17.749
+routes every occurrence of the same key to one reducer.
+
+00:00:17.983 --> 00:00:22.138
+Each reducer can now add up its local counts for each color.
+
+00:00:22.372 --> 00:00:26.387
+No other reducer has a missing piece of that color's total.
+
+00:00:26.424 --> 00:00:29.011
+Repeat with mostly red records.
+
+00:00:29.245 --> 00:00:32.169
+One reducer inherits nearly all the work.
+
+00:00:32.264 --> 00:00:36.523
+Adding more reducers alone won't split that one busy key.

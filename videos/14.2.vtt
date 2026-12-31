@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.993
+Each dot represents one of six hundred fictional people.
+
+00:00:03.993 --> 00:00:06.362
+With only a postcode, many people share
+
+00:00:06.362 --> 00:00:09.797
+the same description. Their names are missing.
+
+00:00:09.891 --> 00:00:13.222
+Add gender and birth year. Groups shrink.
+
+00:00:13.456 --> 00:00:16.161
+Each rose dot represents someone whose combination
+
+00:00:16.161 --> 00:00:19.305
+of details is unique within this dataset.
+
+00:00:19.539 --> 00:00:22.010
+Add birth month and job title.
+
+00:00:22.105 --> 00:00:25.136
+Someone who knows these details from elsewhere might
+
+00:00:25.136 --> 00:00:28.907
+now connect an unnamed record to a particular person.
+
+00:00:29.002 --> 00:00:32.169
+Remove some detail and watch groups grow again.
+
+00:00:32.334 --> 00:00:34.317
+Uniqueness signals risk.
+
+00:00:34.354 --> 00:00:36.908
+Check what outside information could reveal,
+
+00:00:36.908 --> 00:00:39.588
+even when a record belongs to a group.

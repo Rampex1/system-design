@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.043
+With the network connected, a write in
+
+00:00:02.043 --> 00:00:05.095
+the west reaches all three replicas.
+
+00:00:05.131 --> 00:00:08.138
+A reader in the east sees the same value.
+
+00:00:08.138 --> 00:00:10.760
+Cut the link and write again in the west.
+
+00:00:10.797 --> 00:00:14.303
+The eastern replica cannot confirm the latest value.
+
+00:00:14.303 --> 00:00:18.597
+To guarantee a current answer, it refuses the read.
+
+00:00:18.762 --> 00:00:22.150
+Instead, let the east answer from its local copy.
+
+00:00:22.187 --> 00:00:25.902
+That read is stale. Accept a local write too,
+
+00:00:25.902 --> 00:00:29.244
+and both sides now have independent changes.
+
+00:00:29.408 --> 00:00:32.657
+Restoring the network brings both versions together.
+
+00:00:32.694 --> 00:00:35.374
+The application needs a merge rule.
+
+00:00:35.538 --> 00:00:39.170
+During the split, we had to choose which guarantee to give up.

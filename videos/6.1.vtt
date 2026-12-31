@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.887
+The leader accepts a write and copies it to two followers.
+
+00:00:04.051 --> 00:00:07.174
+In asynchronous mode, the client hears success
+
+00:00:07.174 --> 00:00:09.250
+before either copy arrives.
+
+00:00:09.345 --> 00:00:12.873
+This time the leader crashes right after replying.
+
+00:00:12.968 --> 00:00:16.578
+Look at the client's last number. Neither follower has it,
+
+00:00:16.578 --> 00:00:19.583
+so promotion loses an acknowledged write.
+
+00:00:19.620 --> 00:00:23.647
+Try the same failure after waiting for one follower to confirm.
+
+00:00:23.684 --> 00:00:27.410
+That follower has the update and can take over safely here.
+
+00:00:27.410 --> 00:00:29.999
+Wait for both copies and the slowest follower
+
+00:00:29.999 --> 00:00:32.354
+determines when the client hears back.
+
+00:00:32.589 --> 00:00:36.522
+Decide which failures each acknowledgment needs to survive.

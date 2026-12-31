@@ -21,7 +21,8 @@ Anyone reading *Designing Data-Intensive Applications*, or anyone who wants to s
 ## What's inside
 
 - **14 chapters in three parts:** Foundations (data models, storage engines, encodings), Distributed Data (replication, sharding, transactions, consensus) and Derived Data (batch and stream processing, and the ethics of data).
-- **50+ interactive figures**, with short "Try" prompts beside them suggesting what to do.
+- **52 short video lessons** narrated with ElevenLabs and captioned in English. Watch a single section or play a chapter straight through.
+- **52 interactive figures**, with short "Try" prompts beside them suggesting what to do.
 - **Light and dark themes** that follow your system setting.
 
 ![Chapters grouped by part](docs/screenshots/chapters.png)

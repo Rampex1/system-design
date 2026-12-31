@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.089
+Each arrow records one local fact,
+
+00:00:03.089 --> 00:00:05.432
+like a city belonging to a country.
+
+00:00:05.527 --> 00:00:09.623
+Nobody needs a separate list of every European resident.
+
+00:00:09.787 --> 00:00:12.156
+Start at Europe and follow incoming links
+
+00:00:12.156 --> 00:00:14.545
+to countries, then cities.
+
+00:00:14.582 --> 00:00:18.284
+Follow the lives-in links backwards to find the people.
+
+00:00:18.518 --> 00:00:22.382
+Now start at Asia. The query stays the same.
+
+00:00:22.477 --> 00:00:24.218
+Only the reachable places,
+
+00:00:24.218 --> 00:00:27.177
+and therefore the people we find, change.
+
+00:00:27.214 --> 00:00:31.020
+The star in the query allows any number of containment steps.
+
+00:00:31.115 --> 00:00:32.937
+Adding a province between city
+
+00:00:32.937 --> 00:00:36.198
+and country still leaves a valid path.

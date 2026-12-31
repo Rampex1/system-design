@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.400
+Start with a fixed batch of sixteen web requests.
+
+00:00:03.495 --> 00:00:08.416
+Each line gives us a time, a method, a path and a response code.
+
+00:00:08.650 --> 00:00:11.957
+Keep just the lines with server error five hundred.
+
+00:00:11.993 --> 00:00:14.546
+Then pull out the path from each line.
+
+00:00:14.582 --> 00:00:17.903
+Each stage consumes the previous stage's output.
+
+00:00:17.903 --> 00:00:21.512
+The counting tool only combines adjacent repeats.
+
+00:00:21.548 --> 00:00:24.370
+Sort the paths first so that every failure
+
+00:00:24.370 --> 00:00:27.421
+for the same page ends up in one group.
+
+00:00:27.586 --> 00:00:30.047
+Sort the counts from largest to smallest
+
+00:00:30.047 --> 00:00:34.399
+and take the first three. Payment leads with four failures.
+
+00:00:34.563 --> 00:00:39.078
+We answered the question by composing small, reusable steps.

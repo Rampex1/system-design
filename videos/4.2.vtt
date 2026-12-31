@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.388
+An LSM-tree batches small changes.
+
+00:00:03.425 --> 00:00:06.467
+The sorted table in memory accepts writes,
+
+00:00:06.467 --> 00:00:08.868
+usually backed by a recovery log.
+
+00:00:08.963 --> 00:00:12.746
+When memory fills, write a new sorted file to disk.
+
+00:00:12.911 --> 00:00:14.815
+Older files stay untouched,
+
+00:00:14.815 --> 00:00:17.704
+so a key can appear in several places.
+
+00:00:17.938 --> 00:00:22.615
+Check memory first, then the sorted files, newest first here.
+
+00:00:22.779 --> 00:00:24.706
+A deletion marker stops the search
+
+00:00:24.706 --> 00:00:27.107
+from resurrecting an old value.
+
+00:00:27.202 --> 00:00:30.940
+Compaction merges files and discards obsolete versions
+
+00:00:30.940 --> 00:00:34.259
+when safe. Watch the file count fall.
+
+00:00:34.423 --> 00:00:38.195
+Faster future reads cost extra disk writes now.

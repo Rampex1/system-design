@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.928
+The client sends a request.
+
+00:00:01.928 --> 00:00:06.187
+The server processes it and replies before the timer expires.
+
+00:00:06.421 --> 00:00:08.313
+Now the client knows the outcome.
+
+00:00:08.313 --> 00:00:12.015
+Drop the outgoing message. The server never receives it.
+
+00:00:12.052 --> 00:00:15.927
+The client waits until the deadline and reports a timeout.
+
+00:00:16.161 --> 00:00:20.153
+Now the server finishes the work, but its answer gets lost.
+
+00:00:20.248 --> 00:00:24.368
+To the client, this looks exactly like the previous timeout.
+
+00:00:24.532 --> 00:00:27.502
+A slow server can produce the same symptom.
+
+00:00:27.597 --> 00:00:31.301
+Before retrying a payment, reuse a request identifier
+
+00:00:31.301 --> 00:00:34.898
+so another attempt can't charge the customer twice.

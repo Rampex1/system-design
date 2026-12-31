@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.214
+Add an optional phone number. Older records have no phone,
+
+00:00:04.214 --> 00:00:06.908
+so a new reader must handle its absence.
+
+00:00:06.908 --> 00:00:09.181
+That's backward compatibility.
+
+00:00:09.218 --> 00:00:12.107
+Now require a plan with no fallback.
+
+00:00:12.144 --> 00:00:14.371
+Old records cannot supply it.
+
+00:00:14.466 --> 00:00:18.446
+Deploying the new reader could break access to existing data.
+
+00:00:18.483 --> 00:00:20.989
+Rename a field but keep its number.
+
+00:00:21.153 --> 00:00:24.717
+In this binary format the tag identifies the value,
+
+00:00:24.717 --> 00:00:27.479
+so both versions can still recognize it.
+
+00:00:27.713 --> 00:00:30.789
+Going the other way is forward compatibility.
+
+00:00:30.789 --> 00:00:34.723
+A new writer can send a number too large for an old reader.
+
+00:00:34.957 --> 00:00:36.987
+Test both directions.

@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.934
+Even at half capacity, random arrivals can bunch up.
+
+00:00:04.098 --> 00:00:08.056
+A request that finds the server busy has to wait its turn.
+
+00:00:08.150 --> 00:00:10.925
+This model divides service time by the fraction
+
+00:00:10.925 --> 00:00:14.199
+of spare capacity. At eighty percent busy,
+
+00:00:14.199 --> 00:00:18.481
+a one millisecond job averages five milliseconds overall.
+
+00:00:18.518 --> 00:00:22.289
+At ninety-five percent, that becomes twenty milliseconds.
+
+00:00:22.326 --> 00:00:24.938
+The job itself takes the same time.
+
+00:00:24.938 --> 00:00:27.502
+The extra delay is in the queue.
+
+00:00:27.597 --> 00:00:30.848
+As demand falls, the server can drain the backlog.
+
+00:00:30.848 --> 00:00:32.729
+Leave spare capacity if you need
+
+00:00:32.729 --> 00:00:35.873
+predictable response times during bursts.

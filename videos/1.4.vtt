@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.214
+The blue curve prices a single server. At low demand,
+
+00:00:04.214 --> 00:00:07.812
+one machine costs less than keeping a whole cluster running.
+
+00:00:07.848 --> 00:00:11.237
+Follow the two dots as demand grows.
+
+00:00:11.273 --> 00:00:13.886
+The cluster adds small machines in steps,
+
+00:00:13.886 --> 00:00:17.494
+while bigger individual machines get expensive faster.
+
+00:00:17.728 --> 00:00:20.561
+Now count the work of operating a cluster.
+
+00:00:20.561 --> 00:00:22.988
+The teal line moves up, so a single
+
+00:00:22.988 --> 00:00:25.564
+machine stays competitive for longer.
+
+00:00:25.728 --> 00:00:29.906
+Past the dashed line, no single machine fits this example.
+
+00:00:30.001 --> 00:00:32.392
+Measure your actual workload and costs
+
+00:00:32.392 --> 00:00:34.712
+before choosing where to split.

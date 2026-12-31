@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.004
+Each bar represents response times from a healthy service.
+
+00:00:04.099 --> 00:00:06.734
+Anything arriving after our deadline counts
+
+00:00:06.734 --> 00:00:09.518
+as a failure from the client's perspective.
+
+00:00:09.555 --> 00:00:12.595
+Keep the deadline fixed and add congestion.
+
+00:00:12.759 --> 00:00:14.894
+More replies arrive too late.
+
+00:00:14.930 --> 00:00:18.435
+Retrying all those requests can add even more traffic.
+
+00:00:18.599 --> 00:00:20.733
+Move the threshold right.
+
+00:00:20.898 --> 00:00:24.253
+Fewer healthy calls time out, but a genuinely failed
+
+00:00:24.253 --> 00:00:27.328
+server now keeps a caller waiting much longer.
+
+00:00:27.493 --> 00:00:29.975
+Start with how long the user can wait.
+
+00:00:30.140 --> 00:00:33.239
+Measure tail latency under load and leave time
+
+00:00:33.239 --> 00:00:36.291
+for any retries inside that budget.

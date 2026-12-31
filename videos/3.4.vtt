@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.331
+An imperative loop says exactly how to search.
+
+00:00:03.425 --> 00:00:06.130
+Visit each row, check its rating,
+
+00:00:06.130 --> 00:00:09.089
+and keep the matches highlighted in teal.
+
+00:00:09.126 --> 00:00:13.735
+Now add an index on stars. Our loop never asks for it,
+
+00:00:13.735 --> 00:00:16.798
+so it still examines every row in the table.
+
+00:00:16.893 --> 00:00:20.002
+A declarative query specifies the condition.
+
+00:00:20.039 --> 00:00:23.371
+Without an index the database can choose a scan,
+
+00:00:23.371 --> 00:00:25.935
+producing the same set of matches.
+
+00:00:26.030 --> 00:00:30.151
+With an index, the optimizer can jump to qualifying ratings.
+
+00:00:30.151 --> 00:00:31.870
+The result stays the same,
+
+00:00:31.870 --> 00:00:34.945
+even though fewer rows need examining here.

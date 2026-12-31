@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.295
+A B-tree groups sorted keys into pages.
+
+00:00:03.390 --> 00:00:06.675
+This tiny example fits three keys per page.
+
+00:00:06.675 --> 00:00:09.925
+Real pages usually hold many more.
+
+00:00:10.020 --> 00:00:11.678
+Here comes another key.
+
+00:00:11.715 --> 00:00:14.766
+Split the full page and move a separator up.
+
+00:00:14.803 --> 00:00:18.087
+Smaller keys go left and larger keys go right.
+
+00:00:18.251 --> 00:00:20.097
+As keys arrive in order,
+
+00:00:20.097 --> 00:00:22.940
+follow the highlighted pages on the right.
+
+00:00:22.976 --> 00:00:27.049
+A lookup can skip entire branches with each comparison.
+
+00:00:27.086 --> 00:00:29.476
+Splits can propagate up the tree.
+
+00:00:29.513 --> 00:00:33.007
+Keeping leaves at the same depth makes lookups predictable,
+
+00:00:33.007 --> 00:00:35.501
+even as the number of keys grows.

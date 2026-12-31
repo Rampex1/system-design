@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.853
+During a rolling upgrade, we replace servers one at a time.
+
+00:00:03.890 --> 00:00:07.883
+For a while, both versions can modify the same records.
+
+00:00:07.883 --> 00:00:10.751
+Watch the upgraded server save a phone number.
+
+00:00:10.751 --> 00:00:13.119
+The older servers still understand the name
+
+00:00:13.119 --> 00:00:15.532
+but know nothing about the new field.
+
+00:00:15.697 --> 00:00:19.249
+An old server edits the name and rewrites the record
+
+00:00:19.249 --> 00:00:23.453
+from fields it understands. The phone number disappears,
+
+00:00:23.453 --> 00:00:25.842
+even though nobody meant to delete it.
+
+00:00:25.937 --> 00:00:28.735
+Run it again with unknown fields preserved.
+
+00:00:28.735 --> 00:00:31.870
+The number survives. Test a full read,
+
+00:00:31.870 --> 00:00:35.641
+edit and write cycle before rolling out a schema change.

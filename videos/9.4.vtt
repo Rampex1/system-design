@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.586
+Client one gets a lease and writes before it expires.
+
+00:00:03.681 --> 00:00:05.885
+Later, client two takes over.
+
+00:00:05.979 --> 00:00:08.601
+Each new lease comes with a larger number.
+
+00:00:08.765 --> 00:00:13.247
+Now a long pause freezes client one. Its lease expires,
+
+00:00:13.247 --> 00:00:17.308
+and client two gets number thirty-four and writes successfully.
+
+00:00:17.345 --> 00:00:20.165
+Client one resumes with number thirty-three.
+
+00:00:20.259 --> 00:00:22.036
+Without a check at storage,
+
+00:00:22.036 --> 00:00:25.923
+its delayed write can overwrite the new owner's work.
+
+00:00:25.960 --> 00:00:29.661
+Have storage remember the highest token it has accepted.
+
+00:00:29.698 --> 00:00:32.842
+After thirty-four, it rejects thirty-three.
+
+00:00:32.937 --> 00:00:35.166
+The protection works even if the paused
+
+00:00:35.166 --> 00:00:38.009
+client thinks it still owns the lease.

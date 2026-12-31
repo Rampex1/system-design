@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.727
+Ana and Ben sign up at the same moment.
+
+00:00:02.821 --> 00:00:04.934
+Each server checks its own copy,
+
+00:00:04.934 --> 00:00:08.207
+finds the name available and creates an account.
+
+00:00:08.371 --> 00:00:11.239
+Watch it again. Both checks can be correct at
+
+00:00:11.239 --> 00:00:14.664
+the instant they run. The problem is the gap between
+
+00:00:14.664 --> 00:00:18.017
+checking availability and reserving the name.
+
+00:00:18.182 --> 00:00:22.220
+Send both requests through a log partition chosen by username.
+
+00:00:22.385 --> 00:00:24.985
+One consumer processes them in order,
+
+00:00:24.985 --> 00:00:28.294
+so the first reservation is visible to the second.
+
+00:00:28.294 --> 00:00:32.170
+The first applicant succeeds and the second picks another name.
+
+00:00:32.404 --> 00:00:36.038
+Unrelated names can use different partitions. We only
+
+00:00:36.038 --> 00:00:40.099
+need one order for requests competing over the same name.

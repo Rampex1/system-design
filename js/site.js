@@ -9,20 +9,20 @@
     { n: 3, title: 'Derived Data', blurb: 'Systems of record versus derived views, and the batch and stream pipelines that keep them in sync.' },
   ];
   A.CHAPTERS = [
-    { n: 1, part: 1, accent: 'c1', title: 'Trade-offs in Data Systems Architecture', blurb: 'Operational vs analytical work, systems of record vs derived data, cloud vs self-hosted.', tags: ['OLTP / OLAP', 'ETL', 'Derived data'] },
-    { n: 2, part: 1, accent: 'c2', title: 'Defining Nonfunctional Requirements', blurb: 'How to describe performance, reliability, scalability and maintainability precisely.', tags: ['Percentiles', 'Tail latency', 'Fan-out'] },
-    { n: 3, part: 1, accent: 'c5', title: 'Data Models and Query Languages', blurb: 'The same data as tables, documents and graphs, and what each shape makes easy.', tags: ['Relational', 'Document', 'Graph'] },
-    { n: 4, part: 1, accent: 'c3', title: 'Storage and Retrieval', blurb: 'What happens on disk when you write a key: logs, LSM-trees, B-trees and column stores.', tags: ['LSM-tree', 'B-tree', 'Column store'] },
-    { n: 5, part: 1, accent: 'c6', title: 'Encoding and Evolution', blurb: 'Turning objects into bytes, and changing schemas without breaking old readers.', tags: ['Protobuf / Avro', 'Compatibility', 'Dataflow'] },
-    { n: 6, part: 2, accent: 'c1', title: 'Replication', blurb: 'Keeping copies on several machines: leaders, followers, quorums and lag.', tags: ['Leader–follower', 'Quorums', 'Lag'] },
-    { n: 7, part: 2, accent: 'c3', title: 'Sharding', blurb: 'Splitting a large dataset across nodes, and moving it when nodes come and go.', tags: ['Hash / range', 'Rebalancing', 'Hot spots'] },
-    { n: 8, part: 2, accent: 'c4', title: 'Transactions', blurb: 'The anomalies concurrency causes and the isolation levels that prevent them.', tags: ['Isolation', 'MVCC', 'Write skew'] },
-    { n: 9, part: 2, accent: 'c4', title: 'The Trouble with Distributed Systems', blurb: 'Unreliable networks, drifting clocks and paused processes, and how to stay safe anyway.', tags: ['Timeouts', 'Clocks', 'Fencing'] },
-    { n: 10, part: 2, accent: 'c5', title: 'Consistency and Consensus', blurb: 'Linearizability, ordering, and getting many nodes to agree on one answer.', tags: ['Linearizability', 'Raft', 'CAP'] },
-    { n: 11, part: 3, accent: 'c2', title: 'Batch Processing', blurb: 'Crunching a bounded dataset in parallel: map, shuffle, reduce and dataflow.', tags: ['MapReduce', 'Shuffle', 'Joins'] },
-    { n: 12, part: 3, accent: 'c1', title: 'Stream Processing', blurb: 'Unbounded data: logs, brokers, change data capture, windows and stream joins.', tags: ['Logs', 'CDC', 'Windows'] },
-    { n: 13, part: 3, accent: 'c6', title: 'A Philosophy of Streaming Systems', blurb: 'Unbundling the database: composing storage, indexes and caches from event streams.', tags: ['Unbundling', 'Idempotence', 'End-to-end'] },
-    { n: 14, part: 3, accent: 'c5', title: 'Doing the Right Thing', blurb: 'The human side of data: feedback loops, bias, privacy and data minimization.', tags: ['Ethics', 'Privacy', 'Feedback loops'] },
+    { n: 1, seconds: [35, 34, 35, 35], part: 1, accent: 'c1', title: 'Trade-offs in Data Systems Architecture', blurb: 'Operational vs analytical work, systems of record vs derived data, cloud vs self-hosted.', tags: ['OLTP / OLAP', 'ETL', 'Derived data'] },
+    { n: 2, seconds: [36, 36, 34, 36], part: 1, accent: 'c2', title: 'Defining Nonfunctional Requirements', blurb: 'How to describe performance, reliability, scalability and maintainability precisely.', tags: ['Percentiles', 'Tail latency', 'Fan-out'] },
+    { n: 3, seconds: [34, 35, 37, 35], part: 1, accent: 'c5', title: 'Data Models and Query Languages', blurb: 'The same data as tables, documents and graphs, and what each shape makes easy.', tags: ['Relational', 'Document', 'Graph'] },
+    { n: 4, seconds: [33, 39, 36, 37], part: 1, accent: 'c3', title: 'Storage and Retrieval', blurb: 'What happens on disk when you write a key: logs, LSM-trees, B-trees and column stores.', tags: ['LSM-tree', 'B-tree', 'Column store'] },
+    { n: 5, seconds: [39, 37, 36], part: 1, accent: 'c6', title: 'Encoding and Evolution', blurb: 'Turning objects into bytes, and changing schemas without breaking old readers.', tags: ['Protobuf / Avro', 'Compatibility', 'Dataflow'] },
+    { n: 6, seconds: [37, 37, 35, 38], part: 2, accent: 'c1', title: 'Replication', blurb: 'Keeping copies on several machines: leaders, followers, quorums and lag.', tags: ['Leader–follower', 'Quorums', 'Lag'] },
+    { n: 7, seconds: [40, 36, 38], part: 2, accent: 'c3', title: 'Sharding', blurb: 'Splitting a large dataset across nodes, and moving it when nodes come and go.', tags: ['Hash / range', 'Rebalancing', 'Hot spots'] },
+    { n: 8, seconds: [40, 41, 43, 42], part: 2, accent: 'c4', title: 'Transactions', blurb: 'The anomalies concurrency causes and the isolation levels that prevent them.', tags: ['Isolation', 'MVCC', 'Write skew'] },
+    { n: 9, seconds: [35, 37, 39, 38], part: 2, accent: 'c4', title: 'The Trouble with Distributed Systems', blurb: 'Unreliable networks, drifting clocks and paused processes, and how to stay safe anyway.', tags: ['Timeouts', 'Clocks', 'Fencing'] },
+    { n: 10, seconds: [40, 40, 39, 40], part: 2, accent: 'c5', title: 'Consistency and Consensus', blurb: 'Linearizability, ordering, and getting many nodes to agree on one answer.', tags: ['Linearizability', 'Raft', 'CAP'] },
+    { n: 11, seconds: [39, 37, 41, 41], part: 3, accent: 'c2', title: 'Batch Processing', blurb: 'Crunching a bounded dataset in parallel: map, shuffle, reduce and dataflow.', tags: ['MapReduce', 'Shuffle', 'Joins'] },
+    { n: 12, seconds: [39, 42, 37, 41], part: 3, accent: 'c1', title: 'Stream Processing', blurb: 'Unbounded data: logs, brokers, change data capture, windows and stream joins.', tags: ['Logs', 'CDC', 'Windows'] },
+    { n: 13, seconds: [44, 42, 40], part: 3, accent: 'c6', title: 'A Philosophy of Streaming Systems', blurb: 'Unbundling the database: composing storage, indexes and caches from event streams.', tags: ['Unbundling', 'Idempotence', 'End-to-end'] },
+    { n: 14, seconds: [45, 40, 43], part: 3, accent: 'c5', title: 'Doing the Right Thing', blurb: 'The human side of data: feedback loops, bias, privacy and data minimization.', tags: ['Ethics', 'Privacy', 'Feedback loops'] },
   ];
   A.pad = (n) => String(n).padStart(2, '0');
   A.href = (n, fromChapter) => (fromChapter ? '' : 'ch/') + A.pad(n) + '.html';
@@ -133,6 +133,56 @@
     }, { passive: true });
   }
 
+  function lessons(ch, sections) {
+    const time = (seconds) => `${Math.floor(seconds / 60)}:${A.pad(seconds % 60)}`;
+    const player = A.h('dialog', { class: 'lesson', 'aria-labelledby': 'lesson-title' }, document.body);
+    const head = A.h('div', { class: 'lesson-bar' }, player);
+    const title = A.h('strong', { id: 'lesson-title', 'aria-live': 'polite' }, head);
+    A.button(head, 'Close', () => player.close());
+    const video = A.h('video', { controls: true, playsinline: true, 'aria-labelledby': title.id }, player);
+    const error = A.h('p', { role: 'alert', hidden: true, text: 'Video unavailable. Check your connection and try again.' }, player);
+    const bar = A.h('div', { class: 'lesson-bar' }, player);
+    const prev = A.button(bar, '← Previous', () => play(current - 1));
+    const label = A.h('label', {}, bar);
+    const autoplay = A.h('input', { type: 'checkbox' }, label);
+    label.append('Autoplay next');
+    const next = A.button(bar, 'Next →', () => play(current + 1));
+    let current;
+
+    function play(i) {
+      current = i;
+      const id = `${ch.n}.${i + 1}`;
+      title.textContent = id + ' · ' + sections[i].querySelector('h2').textContent;
+      prev.disabled = i === 0;
+      next.disabled = i === sections.length - 1;
+      error.hidden = true;
+      A.clear(video);
+      A.h('track', { kind: 'captions', srclang: 'en', label: 'English', src: `../videos/${id}.vtt` }, video);
+      video.src = `../videos/${id}.mp4`;
+      if (!player.open) player.showModal();
+      video.play().catch(() => {}); // Native controls remain available if playback requires a tap.
+    }
+    video.onerror = () => { error.hidden = false; };
+    video.onended = () => { if (autoplay.checked && !next.disabled) play(current + 1); };
+    player.onclose = () => {
+      video.pause();
+      video.removeAttribute('src');
+      A.clear(video);
+      video.load();
+    };
+
+    const total = ch.seconds.reduce((a, b) => a + b);
+    const chapter = A.button(null, 'Watch chapter · ' + time(total), () => { autoplay.checked = true; play(0); }, true);
+    chapter.classList.add('watch');
+    document.querySelector('.chips').before(chapter);
+    sections.forEach((section, i) => {
+      const button = A.button(null, 'Watch lesson · ' + time(ch.seconds[i]), () => { autoplay.checked = false; play(i); });
+      button.classList.add('watch');
+      button.setAttribute('aria-label', button.textContent + ' · ' + section.querySelector('h2').textContent);
+      section.querySelector('.idx').after(button);
+    });
+  }
+
   function chapterChrome(n) {
     const ch = A.CHAPTERS.find((c) => c.n === n);
     document.documentElement.style.setProperty('--accent', `var(--${ch.accent})`);
@@ -158,6 +208,7 @@
     if (chips) sections.forEach((s) => { const a = A.h('a', { href: '#' + s.id }, chips); A.h('span', { class: 'tag', text: s.querySelector('h2').textContent }, a); });
     // number each concept
     sections.forEach((s, i) => { const idx = s.querySelector('.idx'); if (idx && !idx.textContent) idx.textContent = `${n}.${i + 1}`; });
+    lessons(ch, sections);
     // pager
     const prev = A.CHAPTERS.find((c) => c.n === n - 1), next = A.CHAPTERS.find((c) => c.n === n + 1);
     const pager = A.h('nav', { class: 'pager', 'aria-label': 'Chapters' });
